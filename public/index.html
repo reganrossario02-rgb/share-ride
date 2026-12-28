@@ -1,16 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Share Ride</title>
-  <style>
-    body { background: #000; color: #fff; font-family: sans-serif; text-align: center; padding-top: 100px; }
-    h1 { color: #ffd02f; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Share Ride</title>
+<style>
+  body { background:#000; color:#fff; font-family:sans-serif; max-width:360px; margin:60px auto; padding:0 20px; text-align:center; }
+  h1 { color:#ffd02f; }
+  input, button { box-sizing:border-box; width:100%; padding:14px; margin-top:10px; border-radius:12px; border:0; font-size:16px; }
+  button { background:#ffd02f; font-weight:bold; cursor:pointer; }
+</style>
 </head>
 <body>
-  <h1>Share Ride</h1>
-  <p>Share the road. Split the cost.</p>
-</body>
+<h1>Share Ride</h1>
+<div id="auth">
+  <input id="name" placeholder="Name (only for signup)">
+  <input id="phone" placeholder="10-digit phone" maxlength="10">
+  <input id="password" type="password" placeholder="Password (8+ characters)">
+  <button onclick="send('signup')">Sign up</button>
+  <button onclick="send('login')">Log in</button>
+</div>
+<div id="home" hidden>
+  <h2 id="welcome"></h2>
+  <button onclick="logout()">Log out</button>
+</div>
+<p id="message"></p>
+<script>
+const $ = (id) => document.getElementById(id);
+function show(user) {
+  $("auth").hidden = !!user;
+  $("home").hidden = !user;
+  $("welcome").textContent = user ? "Welcome, " + user.name : "";
+  $("message").textContent = "";
+}
+async function send(action) {
+  const res = await fetch("/api/" + action, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: $("name").value, phone: $("phone").value, password: $("password").value }),
+  });
+  const data = await res.json();
+  if (res.ok) show(data); else $("message").textContent = data.error;
+}
+async function logout() { await fetch("/api/logout", { method: "POST" }); show(null); }
+fetch("/api/me").then((r) => r.json()).then(show);
+</script>
+<script src="rides.js"></script></body>
 </html>
+
+
