@@ -102,3 +102,5 @@ const run=()=>{const w=document.createTreeWalker(A,4);let n;while(n=w.nextNode()
 s.onchange=()=>{c=s.value;try{localStorage.lang=c}catch(e){}run()};new MutationObserver(run).observe(A,{subtree:true,childList:true,characterData:true});run()})();
 </script>
 </body></html>
+
+<link rel="stylesheet" href="theme.css"><script src="theme.js"></script>
