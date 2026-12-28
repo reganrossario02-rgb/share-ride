@@ -38,5 +38,6 @@ app.post("/api/login", async (req, res) => {
 app.get("/api/me", (req, res) => res.json(req.session.user || null));
 app.post("/api/logout", (req, res) => req.session.destroy(() => res.json({})));
 
+require("./profile")(app, db);
 require("./rides")(app, db);
 app.listen(3000, "127.0.0.1", () => console.log("Share Ride running at http://localhost:3000"));
