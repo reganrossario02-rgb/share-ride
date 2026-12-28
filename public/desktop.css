@@ -1,0 +1,17 @@
+/* Laptop layout only: used when the screen is 900px or wider */
+#app{max-width:none;display:grid;grid-template-columns:230px 1fr;grid-template-rows:auto 1fr}
+#app>nav{grid-column:1;grid-row:1/3;flex-direction:column;gap:6px;border-top:0;border-right:1px solid var(--l);padding:24px 14px}
+#app>nav::before{content:"Share Ride";color:#ffd02f;font-size:24px;font-weight:800;padding:0 14px 20px}
+#app>nav button{flex:none;display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:12px;font-size:15px}
+#app>nav button.on{background:var(--s)}
+#app>select{grid-column:2;grid-row:1;justify-self:end;margin:16px 28px 0!important}
+#app>main{grid-column:2;grid-row:2;min-height:0;padding:12px max(32px,calc((100% - 900px)/2)) 40px}
+.top{justify-content:flex-start;margin:0 0 20px}
+.car{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;margin:0;padding:0}
+.bento{grid-template-columns:repeat(4,1fr)}
+.main{max-width:420px;display:block}
+.ride,.row,.tile,.box,.big{transition:transform .15s}
+.ride:hover,.tile:hover,.box:hover,.big:hover{transform:translateY(-3px)}
+#sh{align-items:center;justify-content:center}
+#sh>div{max-width:460px;max-height:90vh;overflow:auto;border-radius:24px;border:1px solid var(--l);animation:none}
+#sb .main{max-width:none}
