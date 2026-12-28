@@ -13,12 +13,28 @@ function paint(){
  const recent=[['Coimbatore','Gandhipuram, Tamil Nadu'],['Madurai','Mattuthavani, Tamil Nadu']].map(a=>`<button class="row" onclick="list('${a[0]}')">${ic('clock')}<div><b>${a[0]}</b><small>${a[1]}</small></div>›</button>`).join('');
  const card=(x,a,b,c,t,d)=>`<button class="big" onclick="where()">${scene(x,a,b,c)}<span><b>${t}</b><small>${d}</small></span><i>${arrow}</i></button>`;
  const chip=(t,p,on)=>`<button class="chip${on?' on':''}" onclick="where()">${A(p)}${t}</button>`;
- m.innerHTML=`<header class="hero">${sky}<div class="act"><button aria-label="Notifications" onclick="bell()">${A('M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4')}</button><button aria-label="Account" onclick="go('me')">${ic('me')}</button></div><h1>Share <em>Ride</em></h1><p>Travel smarter. Together.</p></header>${tabs()}
+ m.innerHTML=`<header class="hero">${sky}<div class="act"><button class="signin" onclick="login()">Log in</button><button aria-label="Notifications" onclick="bell()">${A('M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4')}</button><button aria-label="Account" onclick="go('me')">${ic('me')}</button></div><h1>Share <em>Ride</em></h1><p>Travel smarter. Together.</p></header>${tabs()}
 <div class="search">${ic('find')}<b><button onclick="where()">Where to?</button></b><button class="round" aria-label="Search" onclick="where()">${arrow}</button></div>${recent}
 <div class="head"><h2>Travel your way</h2><button onclick="where()">View all →</button></div><div class="car">${card('car','#ff9a5a','#6b3fa0',1,'Outstation rides','Share the trip to your home town')}${card('bike','#38b6c9','#23396e',2,'College rides','Bike pool, preview only')}${card('car','#8f7cff','#f2a7d8',3,'Pongal home trips','Travel together this festival')}</div>
 <div class="head"><h2>Explore</h2></div><div class="chips">${chip('Daily','M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',1)}${chip('Long trips','M8 4L5 20M16 4l3 16M12 5v3M12 11v3M12 17v3')}${chip('Preview','M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 10a2 2 0 100 4 2 2 0 000-4z')}${chip('Filter','M4 8h16M4 16h16M9 6v4M15 14v4')}</div>`;
  extra.forEach(e=>m.appendChild(e));
 }
-const g=go;go=async t=>{await g(t);paint()};
-paint();
+let pending=null,saved=[];
+const need=f=>{pending=f;login()};
+const l0=login;login=s=>{l0(s);$('sb').insertAdjacentHTML('beforeend','<button class="main later" data-later>Not now, keep browsing</button>');$('sb').querySelector('[data-later]').onclick=()=>{pending=null;shut()}};
+const e0=enter;enter=()=>{const f=pending;pending=null;e0();paint();if(f)f()};
+const b0=book;book=id=>me?b0(id):need(()=>b0(id));
+$('sh').onclick=e=>{if(e.target==$('sh'))shut()};
+function guest(){
+ document.body.classList.toggle('guest',!me);
+ const out=$('n').querySelector('[data-out]');
+ if(out&&!me){out.textContent='Log in';out.onclick=()=>login()}
+}
+const g=go;go=async t=>{
+ if(!me&&(t==='trips'||t==='me'))return need(()=>go(t));
+ await g(t);paint();guest();
+ if(!me&&tab==='post'){const b=$('m').querySelector('.main');b.onclick=()=>need(async()=>{const vals=saved;await go('post');$('m').querySelectorAll('input,select').forEach((el,i)=>el.value=vals[i])});const h=b.onclick;b.onclick=()=>{saved=[...$('m').querySelectorAll('input,select')].map(el=>el.value);h()}}
+};
+paint();guest();
+api('/api/me').then(u=>{if(u){me=u;paint();guest()}});
 })();

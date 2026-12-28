@@ -81,7 +81,7 @@ function ok(f){if(!$('a').checked){$('er').textContent='Tick the box to confirm 
 function enter(){logged=true;shut();go('home')}
 function login(){const b=(t,f,st='')=>`<button class="main" style="${st}" onclick="${f}">${t}</button>`;full(`<div class="road">${v('car')}</div><h1 style="font-size:34px;margin-top:18px">Share the road.<br>Split the cost.</h1><small style="margin-bottom:14px">Share Ride. Car and bike pooling.</small>${b('Continue with Google','ok(enter)')}${b('Continue with Apple','ok(enter)','background:#000;color:#fff;border:1px solid #666')}<small style="text-align:center;margin:16px 0 8px">or use your phone number</small><input id="ph" type="tel" inputmode="numeric" maxlength="10" placeholder="+91 mobile number">${b('Send OTP',"ok(()=>/^[0-9]{10}$/.test($('ph').value)?otp():$('er').textContent='Enter a 10-digit mobile number.')",'background:#ffd02f;margin-top:0')}<label style="margin-top:14px;display:block"><input type="checkbox" id="a" style="width:auto"> I am 18 or older and accept the terms and privacy policy</label><small style="margin-top:8px">Demo sign-in. No account is created.</small>`)}
 function otp(){full(`<h1>Enter OTP</h1><small style="margin-bottom:12px">Demo: type any 4 digits. No SMS is sent.</small><input id="ot" inputmode="numeric" maxlength="4" placeholder="4-digit OTP">${btn('Verify',"/^[0-9]{4}$/.test($('ot').value)?enter():$('er').textContent='Enter 4 digits.'")}${btn('Change number','login()')}`)}
-$('sh').onclick=e=>{if(logged&&e.target==$('sh'))shut()};go();setTimeout(()=>login(),2600);
+$('sh').onclick=e=>{if(logged&&e.target==$('sh'))shut()};go();
 </script>
 <script>
 let mine=[];

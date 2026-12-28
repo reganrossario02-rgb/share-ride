@@ -16,13 +16,13 @@ module.exports = (app, db) => {
     res.json({ ok: true });
   });
 
-  app.get("/api/rides", auth, async (req, res) => {
+  app.get("/api/rides", async (req, res) => {
     const q = req.query;
     const r = await db.query(
       `SELECT r.id, r.price, r.seats, u.name, ${fmt} FROM rides r JOIN users u ON u.id = r.driver_id
        WHERE r.vehicle_type = $1 AND lower(r.from_place) = lower($2) AND lower(r.to_place) = lower($3)
        AND r.seats > 0 AND r.ride_time > LOCALTIMESTAMP AND r.driver_id <> $4 ORDER BY r.ride_time`,
-      [q.type, String(q.from || "").trim(), String(q.to || "").trim(), req.session.user.id]);
+      [q.type, String(q.from || "").trim(), String(q.to || "").trim(), req.session.user?.id || 0]);
     res.json(r.rows);
   });
 

@@ -28,6 +28,7 @@ async function saveProfile() {
 const pPick = pick;
 pick = async (i) => {
   pPick(i);
+  if (!me) return;
   const d = await api(`/api/rides/${data[k][i][5]}/driver`).catch(() => ({}));
   $('sb').querySelector('.main')?.insertAdjacentHTML('beforebegin',
     `<div class="row"><div><b>${esc(d.color || '')} ${esc(d.model || 'Vehicle not added')}</b><small>${esc(d.about || '')}</small><small>Documents not verified</small></div></div>`);
