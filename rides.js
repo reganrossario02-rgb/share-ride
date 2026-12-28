@@ -1,34 +1,89 @@
 module.exports = (app, db) => {
-  app.post("/api/rides", async (req, res) => {
-    if (!req.session.user) return res.status(401).json({ error: "Please log in" });
+  const auth = (req, res, next) => req.session.user ? next() : res.status(401).json({ error: "Please log in" });
+  const fmt = "to_char(r.ride_time, 'DD Mon, HH12:MI AM') AS time";
+
+  app.post("/api/rides", auth, async (req, res) => {
     const { type, from, to, time, seats, price } = req.body || {};
     const count = Number(seats), cost = Number(price);
-    const maxSeats = type === "bike" ? 1 : 3;
     if (!["car", "bike"].includes(type) || !from?.trim() || !to?.trim() || !(new Date(time) > new Date()) ||
-        !Number.isInteger(count) || count < 1 || count > maxSeats ||
-        !Number.isInteger(cost) || cost < 1 || cost > 5000) {
-      return res.status(400).json({ error: "Check all fields. Car: 1-3 seats. Bike: 1 seat." });
-    }
+        !Number.isInteger(count) || count < 1 || count > (type === "bike" ? 1 : 3) ||
+        !Number.isInteger(cost) || cost < 1 || cost > 5000)
+      return res.status(400).json({ error: "Fill all fields with a future date and time" });
     await db.query(
       `INSERT INTO rides (driver_id, vehicle_type, from_place, to_place, ride_time, seats, price, original_price)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$7)`,
-      [req.session.user.id, type, from.trim(), to.trim(), time, count, cost]
-    );
+      [req.session.user.id, type, from.trim(), to.trim(), time, count, cost]);
     res.json({ ok: true });
   });
 
-  app.get("/api/rides", async (req, res) => {
-    const from = String(req.query.from || "").trim();
-    const to = String(req.query.to || "").trim();
-    const result = await db.query(
-      `SELECT r.id, r.vehicle_type, r.from_place, r.to_place, r.seats, r.price, u.name,
-              to_char(r.ride_time, 'DD Mon, HH12:MI AM') AS time
-       FROM rides r JOIN users u ON u.id = r.driver_id
-       WHERE lower(r.from_place) = lower($1) AND lower(r.to_place) = lower($2)
-         AND r.seats > 0 AND r.ride_time > LOCALTIMESTAMP
-       ORDER BY r.ride_time`,
-      [from, to]
-    );
-    res.json(result.rows);
+  app.get("/api/rides", auth, async (req, res) => {
+    const q = req.query;
+    const r = await db.query(
+      `SELECT r.id, r.price, r.seats, u.name, ${fmt} FROM rides r JOIN users u ON u.id = r.driver_id
+       WHERE r.vehicle_type = $1 AND lower(r.from_place) = lower($2) AND lower(r.to_place) = lower($3)
+       AND r.seats > 0 AND r.ride_time > LOCALTIMESTAMP AND r.driver_id <> $4 ORDER BY r.ride_time`,
+      [q.type, String(q.from || "").trim(), String(q.to || "").trim(), req.session.user.id]);
+    res.json(r.rows);
+  });
+
+  app.get("/api/myrides", auth, async (req, res) => {
+    const r = await db.query(
+      `SELECT id, from_place AS "from", to_place AS "to", price, original_price AS original
+       FROM rides WHERE driver_id = $1 ORDER BY ride_time`, [req.session.user.id]);
+    res.json(r.rows);
+  });
+
+  app.post("/api/rides/:id/price", auth, async (req, res) => {
+    const r = await db.query(
+      "UPDATE rides SET price = $1 WHERE id = $2 AND driver_id = $3 AND $1 <= original_price AND $1 > 0",
+      [Math.floor(Number(req.body.price)), Number(req.params.id), req.session.user.id]);
+    r.rowCount ? res.json({ ok: true }) : res.status(400).json({ error: "Price not allowed" });
+  });
+
+  app.post("/api/bookings", auth, async (req, res) => {
+    const me = req.session.user.id, ride = Number(req.body.rideId);
+    const r = await db.query(
+      `INSERT INTO bookings (ride_id, passenger_id, agreed_price)
+       SELECT id, $2, price FROM rides WHERE id = $1 AND seats > 0 AND driver_id <> $2 AND ride_time > LOCALTIMESTAMP
+       AND NOT EXISTS (SELECT 1 FROM bookings WHERE ride_id = $1 AND passenger_id = $2 AND status <> 'cancelled')`,
+      [ride, me]);
+    r.rowCount ? res.json({ ok: true }) : res.status(400).json({ error: "Already requested or ride not available" });
+  });
+
+  app.get("/api/bookings", auth, async (req, res) => {
+    const r = await db.query(
+      `SELECT b.id, b.status, b.agreed_price AS price, r.from_place, r.to_place, ${fmt},
+       p.name AS passenger, d.name AS driver, r.driver_id = $1 AS mine
+       FROM bookings b JOIN rides r ON r.id = b.ride_id
+       JOIN users p ON p.id = b.passenger_id JOIN users d ON d.id = r.driver_id
+       WHERE b.passenger_id = $1 OR r.driver_id = $1 ORDER BY b.id DESC`, [req.session.user.id]);
+    res.json(r.rows);
+  });
+
+  app.post("/api/bookings/:id/:action", auth, async (req, res) => {
+    const c = await db.connect();
+    try {
+      await c.query("BEGIN");
+      const b = (await c.query(
+        `SELECT b.*, r.driver_id FROM bookings b JOIN rides r ON r.id = b.ride_id WHERE b.id = $1 FOR UPDATE`,
+        [Number(req.params.id)])).rows[0];
+      const me = req.session.user.id, a = req.params.action;
+      let ok = false;
+      if (b && a === "accept" && b.driver_id === me && b.status === "waiting") {
+        ok = (await c.query("UPDATE rides SET seats = seats - 1 WHERE id = $1 AND seats > 0", [b.ride_id])).rowCount > 0;
+        if (ok) await c.query("UPDATE bookings SET status = 'accepted' WHERE id = $1", [b.id]);
+      } else if (b && a === "cancel" && [b.driver_id, b.passenger_id].includes(me) && b.status !== "cancelled") {
+        if (b.status === "accepted") await c.query("UPDATE rides SET seats = seats + 1 WHERE id = $1", [b.ride_id]);
+        await c.query("UPDATE bookings SET status = 'cancelled' WHERE id = $1", [b.id]);
+        ok = true;
+      }
+      await c.query(ok ? "COMMIT" : "ROLLBACK");
+      ok ? res.json({ ok }) : res.status(400).json({ error: "Not allowed or ride is full" });
+    } catch (e) {
+      await c.query("ROLLBACK");
+      throw e;
+    } finally {
+      c.release();
+    }
   });
 };
