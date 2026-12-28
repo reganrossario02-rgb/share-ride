@@ -1,17 +1,21 @@
 const express = require("express");
-const session = require("express-session");
+const session = require("cookie-session");
 const bcrypt = require("bcryptjs");
 const db = require("./db");
 const app = express();
 
+app.set("trust proxy", 1);
 app.use(express.json());
 app.use(session({
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: { httpOnly: true, sameSite: "lax" },
+  name: "shareride",
+  keys: [process.env.SESSION_SECRET],
+  httpOnly: true,
+  sameSite: "lax",
+  secure: !!process.env.VERCEL,
+  maxAge: 7 * 24 * 60 * 60 * 1000,
 }));
 app.use(express.static("public"));
+app.get("/", (req, res) => res.redirect("/index.html"));
 
 app.post("/api/signup", async (req, res) => {
   const { name, phone, password } = req.body || {};
@@ -36,8 +40,14 @@ app.post("/api/login", async (req, res) => {
 });
 
 app.get("/api/me", (req, res) => res.json(req.session.user || null));
-app.post("/api/logout", (req, res) => req.session.destroy(() => res.json({})));
+app.post("/api/logout", (req, res) => { req.session = null; res.json({}); });
 
 require("./profile")(app, db);
 require("./rides")(app, db);
-app.listen(3000, "127.0.0.1", () => console.log("Share Ride running at http://localhost:3000"));
+
+// Vercel imports the app; your PC or an Oracle server starts it here
+if (!process.env.VERCEL) {
+  app.listen(process.env.PORT || 3000, process.env.HOST || "127.0.0.1", () =>
+    console.log("Share Ride running at http://localhost:3000"));
+}
+module.exports = app;

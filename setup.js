@@ -13,6 +13,18 @@ db.query(`
     id SERIAL PRIMARY KEY, ride_id INTEGER REFERENCES rides(id),
     passenger_id INTEGER REFERENCES users(id), agreed_price INTEGER NOT NULL,
     status TEXT NOT NULL DEFAULT 'waiting');
-`).then(() => console.log("Tables created successfully"))
+  CREATE TABLE IF NOT EXISTS profiles (user_id INTEGER PRIMARY KEY REFERENCES users(id), about TEXT NOT NULL);
+  CREATE TABLE IF NOT EXISTS vehicles (
+    user_id INTEGER REFERENCES users(id), type TEXT NOT NULL, model TEXT NOT NULL,
+    color TEXT NOT NULL, reg_number TEXT NOT NULL, PRIMARY KEY (user_id, type));
+  -- stops Supabase's public API from reading these tables; your server still can
+  ALTER TABLE users ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE rides ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE vehicles ENABLE ROW LEVEL SECURITY;
+`).then(() => process.env.DATABASE_URL && db.query(
+  "DO $$ BEGIN EXECUTE format('ALTER DATABASE %I SET timezone TO ''Asia/Kolkata''', current_database()); END $$"))
+  .then(() => console.log("Tables created successfully"))
   .catch((e) => console.log("Error:", e.code, e.message))
   .finally(() => db.end());
