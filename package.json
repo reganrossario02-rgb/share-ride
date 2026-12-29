@@ -1,2 +1,1 @@
-{ "name": "share-ride", "version": "1.0.0", "scripts": { "start": "node server.js" },
-  "dependencies": { "bcryptjs": "^3.0.2", "express": "^5.1.0", "cookie-session": "^2.1.0", "pg": "^8.16.0" } }
+{"name":"share-ride","version":"1.0.0","scripts":{"start":"node server.js"},"dependencies":{"bcryptjs":"^3.0.2","cookie-session":"^2.1.0","express":"^5.1.0","google-auth-library":"^10.0.0","pg":"^8.16.0"},"devDependencies":{"wrangler":"^4.177.0"}}

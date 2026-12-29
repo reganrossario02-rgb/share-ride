@@ -38,3 +38,24 @@ const g=go;go=async t=>{
 paint();guest();
 api('/api/me').then(u=>{if(u){me=u;paint();guest()}});
 })();
+
+(()=>{
+let clientId,script;
+const load=()=>script||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=ok;s.onerror=()=>{script=null;s.remove();no()};document.head.appendChild(s)});
+const signedIn=async r=>{try{me=await api('/api/google',{credential:r.credential});logged=true;enter();login=()=>{}}catch(e){const er=$('er');if(er)er.textContent=e.message}};
+const l1=login;login=async s=>{
+ l1(s);
+ const later=$('sb').querySelector('[data-later]');if(!later)return;
+ later.insertAdjacentHTML('beforebegin','<div class="or">or</div><div id="gbtn">Loading Google sign-in…</div>');
+ const box=$('gbtn');
+ try{
+  clientId??=(await api('/api/config')).googleClientId;
+  if(!clientId){box.previousElementSibling.remove();box.remove();return}
+  await load();
+  if(!box.isConnected)return;
+  box.textContent='';
+  google.accounts.id.initialize({client_id:clientId,callback:signedIn});
+  google.accounts.id.renderButton(box,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:Math.min(box.clientWidth||300,400)});
+ }catch{box.textContent='Could not load Google sign-in'}
+};
+})();

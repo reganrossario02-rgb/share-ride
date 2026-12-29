@@ -1,6 +1,6 @@
 // Driver profile and vehicle details
 module.exports = (app, db) => {
-  db.query(`
+  if (!globalThis.CF_DB) db.query(`
     CREATE TABLE IF NOT EXISTS profiles (user_id INTEGER PRIMARY KEY REFERENCES users(id), about TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS vehicles (
       user_id INTEGER REFERENCES users(id), type TEXT NOT NULL, model TEXT NOT NULL,
