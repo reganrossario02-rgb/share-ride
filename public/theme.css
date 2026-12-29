@@ -58,18 +58,4 @@ html[data-mode="light"] body{background:var(--bg);color:var(--ink)}
 [data-mode="light"] .herocar,[data-mode="light"] .logincar{filter:invert(1);mix-blend-mode:multiply}
 @media(min-width:900px){#app>select{right:190px;margin:0!important}body.guest #app>select{right:240px}.hero .act{right:74px}#mode{top:18px;right:20px}}
 
-/* ===== One solid top bar ===== */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:60px;background:var(--bg);border-bottom:1px solid var(--l);z-index:4;pointer-events:none}
-#app>select{position:fixed!important;top:10px!important;right:110px!important;margin:0!important;height:40px;z-index:5!important;background:var(--s);border-radius:99px}
-body.guest #app>select{right:205px!important}
-.hero .act{position:fixed;top:10px;right:60px;z-index:5}
-#mode{position:fixed;top:10px;right:12px;z-index:5}
-.hero{padding-top:76px}
-@media(min-width:900px){
-body::before{left:260px;height:68px}
-#app>select{top:14px!important;right:130px!important}
-body.guest #app>select{right:225px!important}
-.hero .act{top:14px;right:76px}
-#mode{top:14px;right:24px}
-.hero{padding-top:84px}
-}
+.hero .act button[aria-label='Account']{display:none}
