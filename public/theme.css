@@ -59,3 +59,12 @@ html[data-mode="light"] body{background:var(--bg);color:var(--ink)}
 @media(min-width:900px){#app>select{right:190px;margin:0!important}body.guest #app>select{right:240px}.hero .act{right:74px}#mode{top:18px;right:20px}}
 
 .hero .act button[aria-label='Account']{display:none}
+
+/* Where to screen */
+#sh:has(.wt){align-items:stretch!important}
+#sh:has(.wt)>div{width:100%!important;max-width:none!important;height:100%!important;max-height:100%!important;margin:0!important;border-radius:0!important;background:var(--bg)!important;overflow:auto!important}
+.wt{max-width:520px;margin:0 auto}.wt h1{font-size:34px}
+.wt input{border:1px solid var(--l)!important;border-radius:16px;padding:16px;margin-bottom:10px}
+.wt .addstop{color:var(--y);font-weight:700;padding:8px 0 16px}
+.wt .stop{display:flex;gap:8px;align-items:center}.wt .stop button{width:44px;height:44px;font-size:24px}
+[data-mode="light"] .wt .addstop{color:#946200}

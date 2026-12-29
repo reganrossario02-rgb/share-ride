@@ -86,3 +86,33 @@ function set(m){
 b.onclick=()=>set(mode==='dark'?'light':'dark');
 set(mode);
 })();
+
+/* New "Where to?" screen */
+(() => {
+  where = () => {
+    sheet(`<div class="wt">
+      <button class="pill" onclick="shut()">Back</button>
+      <h1>Where to?</h1>
+      <input id="f" placeholder="Pickup location">
+      <div id="stops"></div>
+      <input id="t" placeholder="Drop location">
+      <button class="addstop" type="button">+ Add stop</button>
+      <input type="date" aria-label="Date">
+      <button class="main find">Find rides</button>
+    </div>`);
+    const box = document.getElementById('sb');
+    box.querySelector('.addstop').onclick = () => {
+      const stops = document.getElementById('stops');
+      if (stops.children.length >= 3) return;
+      stops.insertAdjacentHTML('beforeend', '<div class="stop"><input placeholder="Stop"><button type="button" aria-label="Remove stop">&times;</button></div>');
+      const row = stops.lastElementChild;
+      row.querySelector('button').onclick = () => row.remove();
+    };
+    box.querySelector('.find').onclick = () => {
+      const from = document.getElementById('f'), to = document.getElementById('t');
+      if (!from.value.trim()) return from.focus();
+      if (!to.value.trim()) return to.focus();
+      list(to.value.trim());
+    };
+  };
+})();
