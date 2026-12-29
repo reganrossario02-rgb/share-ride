@@ -24,7 +24,20 @@
     return { lat: +h.lat, lon: +h.lon, city, title, sub, name: [title, sub].filter(Boolean).join(', ') };
   };
   const reverse = (lat, lon) => ask(`${OSM}reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat=${lat}&lon=${lon}`).then(point);
-  const search = q => ask(`${OSM}search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&accept-language=en&q=${encodeURIComponent(q)}`).then(a => a.map(point));
+  const photon = async q => {
+    const r = await fetch('https://photon.komoot.io/api/?limit=8&lang=en&lat=10.8&lon=78.5&q=' + encodeURIComponent(q));
+    if (!r.ok) throw new Error('search service');
+    const j = await r.json();
+    return (j.features || []).filter(f => (f.properties.countrycode || '') === 'IN').map(f => {
+      const p = f.properties, c = f.geometry.coordinates;
+      const city = String(p.city || p.town || p.village || p.county || p.district || p.name || '').trim();
+      const title = [p.housenumber, p.street].filter(Boolean).join(', ') || p.name || city;
+      const sub = [...new Set([p.district, p.city, p.county, p.state, p.postcode].filter(x => x && x !== title))].join(', ');
+      return { lat: c[1], lon: c[0], city: city || title, title, sub, name: [title, sub].filter(Boolean).join(', ') };
+    });
+  };
+  const search = q => photon(q).catch(() => []).then(r => r.length ? r : search0(q));
+  const search0 = q => ask(`${OSM}search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&accept-language=en&q=${encodeURIComponent(q)}`).then(a => a.map(point));
   const saved = () => { try { return JSON.parse(localStorage.getItem('places')) || {}; } catch { return {}; } };
   // listen to the GPS for a few seconds and keep the most accurate reading
   const gps = () => new Promise((ok, no) => {
@@ -97,7 +110,7 @@
         try {
           const found = await search(text);
           if (!box.isConnected) return;
-          box.textContent = found.length ? '' : 'Not found. Add the town or district name.';
+          box.textContent = found.length ? '' : 'Not found. Check the spelling, or add the district name.';
           found.forEach(p => {
             const b = document.createElement('button');
             b.innerHTML = '<b></b><small></small>';
