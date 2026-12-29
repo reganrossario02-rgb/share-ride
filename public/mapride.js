@@ -235,8 +235,8 @@
     if (!root.isConnected) return;
     map = L.map(q('.map'), { zoomControl: false }).setView([10.8, 78.5], 7);
     const carto = KEY.length > 12;
-    L.tileLayer(carto ? `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${KEY}` : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-      { maxZoom: 20, maxNativeZoom: 20, detectRetina: false, attribution: '&copy; OpenStreetMap' + ' &copy; CARTO' }).addTo(map);
+    L.tileLayer(carto ? `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${KEY}` : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      { maxZoom: 20, maxNativeZoom: carto ? 20 : 19, detectRetina: !carto, attribution: '&copy; OpenStreetMap' + (carto ? ' &copy; CARTO' : ' contributors') }).addTo(map);
     layer = L.layerGroup().addTo(map);
     let moved = 0;
     map.on('dragstart', () => { turn++; });
