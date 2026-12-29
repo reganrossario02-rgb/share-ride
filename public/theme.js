@@ -69,3 +69,19 @@ const g2=go;go=async t=>{await g2(t);banner()};
 const l2=login;login=s=>{l2(s);const r=$('sb').querySelector('.road');if(!r)return;r.outerHTML=clip('logincar');play($('sb').querySelector('.logincar'))};
 banner();
 })();
+
+// Theme switcher: the choice is remembered on this device
+(()=>{
+const themes=[['gold','Gold','#ffc21a'],['ocean','Ocean blue','#38bdf8'],['emerald','Emerald green','#34d399']];
+let now='gold';
+try{now=localStorage.getItem('theme')||'gold'}catch{}
+function dots(){
+ const h=$('m').querySelector('.hero');if(!h)return;
+ h.querySelector('.dots')?.remove();
+ h.insertAdjacentHTML('beforeend',`<div class="dots">${themes.map(([id,n,c])=>`<button data-t="${id}" style="background:${c}" aria-label="${n} theme" title="${n}" aria-pressed="${id===now}"></button>`).join('')}</div>`);
+ h.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>set(b.dataset.t));
+}
+function set(t){now=t;document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch{}dots()}
+const g3=go;go=async t=>{await g3(t);dots()};
+set(now);
+})();
