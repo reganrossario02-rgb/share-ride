@@ -6,7 +6,7 @@ const app = express();
 
 app.set("trust proxy", 1);
 if (globalThis.CF_DB) app.use((req, res, next) => { req.headers["x-forwarded-proto"] = "https"; next(); });
-app.use(express.json());
+app.use(express.json({ limit: "4mb" }));
 app.use(session({
   name: "shareride",
   keys: [process.env.SESSION_SECRET],
@@ -46,6 +46,7 @@ app.post("/api/logout", (req, res) => { req.session = null; res.json({}); });
 require("./google")(app, db);
 require("./profile")(app, db);
 require("./rides")(app, db);
+require("./documents")(app, db);
 
 // Vercel imports the app; your PC or an Oracle server starts it here
 if (!process.env.VERCEL && !globalThis.CF_DB) {
