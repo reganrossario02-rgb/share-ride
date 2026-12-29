@@ -41,3 +41,15 @@ trip = async (i) => {
   if (v) $('sb').querySelector('.main')?.insertAdjacentHTML('beforebegin',
     `<div class="row"><div><b>${esc(v.reg_number)}</b><small>${esc(v.color)} ${esc(v.model)}</small></div></div>`);
 };
+
+// Call button after a booking is accepted
+const cTrip = trip;
+trip = async (i) => {
+  await cTrip(i);
+  if (trips[i].status !== 'accepted') return;
+  const c = await api(`/api/bookings/${trips[i].id}/contact`).catch(() => null);
+  if (!c) return;
+  $('sb').querySelector('.main')?.insertAdjacentHTML('beforebegin', c.phone
+    ? `<a class="row" href="tel:${esc(c.phone)}"><div><b>Call ${esc(c.name)}</b><small>${esc(c.phone)}</small></div></a>`
+    : `<div class="row"><div><b>${esc(c.name)}</b><small>No phone number added</small></div></div>`);
+};

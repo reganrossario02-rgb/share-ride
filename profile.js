@@ -10,6 +10,17 @@ module.exports = (app, db) => {
   const auth = (req, res, next) => req.session.user ? next() : res.status(401).json({ error: "Please log in" });
   const clean = (v) => String(v || "").trim().slice(0, 100);
 
+  // Phone number of the other person, only after the booking is accepted
+  app.get("/api/bookings/:id/contact", auth, async (req, res) => {
+    const r = await db.query(
+      `SELECT u.name, u.phone FROM bookings b JOIN rides r ON r.id = b.ride_id
+       JOIN users u ON u.id = CASE WHEN b.passenger_id = $2 THEN r.driver_id ELSE b.passenger_id END
+       WHERE b.id = $1 AND b.status = 'accepted' AND (b.passenger_id = $2 OR r.driver_id = $2)`,
+      [Number(req.params.id) || 0, req.session.user.id]);
+    if (!r.rows[0]) return res.status(404).json({ error: "Not available" });
+    res.json(r.rows[0]);
+  });
+
   app.get("/api/profile", auth, async (req, res) => {
     const id = req.session.user.id;
     const p = await db.query("SELECT about FROM profiles WHERE user_id = $1", [id]);
