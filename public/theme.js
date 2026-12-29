@@ -55,7 +55,7 @@ const l1=login;login=async s=>{
   if(!box.isConnected)return;
   box.textContent='';
   google.accounts.id.initialize({client_id:clientId,callback:signedIn});
-  google.accounts.id.renderButton(box,{theme:'outline',size:'large',shape:'pill',text:'continue_with',width:Math.min(box.clientWidth||300,400)});
+  google.accounts.id.renderButton(box,{theme:'filled_black',size:'large',shape:'pill',text:'continue_with',width:Math.min(box.clientWidth||300,400)});
  }catch{box.textContent='Could not load Google sign-in'}
 };
 })();
