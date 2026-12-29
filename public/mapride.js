@@ -135,7 +135,7 @@
       const target = active, mine = ++turn;
       panel.textContent = 'Finding your exact location...';
       try {
-        const c = await gps(), p = await reverse(c.latitude, c.longitude);
+        const c = await gps(); fix = c; const p = await reverse(c.latitude, c.longitude);
         if (mine !== turn || !root.isConnected) return;
         active = target;
         choose({ ...p, lat: c.latitude, lon: c.longitude }, c.accuracy > 500 ? 15 : 18);
@@ -180,7 +180,27 @@
       panel.querySelector('.main').onclick = () => { q('#f').value = from; q('#t').value = to; q('.plan input').value = date; list(to); };
     }
     q('.back').onclick = () => (o.onBack ? o.onBack() : shut());
-    q('.gps').onclick = locate;
+    let fix = null;
+    const recenter = async () => {
+      if (!map) return;
+      if (active === null) active = 0;
+      const mine = ++turn;
+      const note = t => { const o = panel.querySelector('.gs'); if (o) o.remove(); if (t) { const s = document.createElement('small'); s.className = 'gs'; s.textContent = t; panel.prepend(s); } };
+      if (fix) map.setView([fix.latitude, fix.longitude], 18, { animate: true });
+      note('Finding your exact location...');
+      try {
+        const c = await gps();
+        fix = c;
+        const p = await reverse(c.latitude, c.longitude).catch(() => ({ city: 'Current location', title: 'Current location', sub: '', name: 'Current location' }));
+        if (mine !== turn || !root.isConnected) return;
+        choose({ ...p, lat: c.latitude, lon: c.longitude }, c.accuracy > 500 ? 15 : 18);
+        L.circle([c.latitude, c.longitude], { radius: c.accuracy, color: '#2f7cf6', weight: 1, fillOpacity: .12 }).addTo(layer);
+      } catch {
+        if (mine !== turn || !root.isConnected) return;
+        note('Could not get your location. Turn on location in your phone and allow it for this site.');
+      }
+    };
+    q('.gps').onclick = recenter;
     try { await load(); } catch { panel.textContent = 'Map could not load. Check your internet and reopen.'; return; }
     if (!root.isConnected) return;
     map = L.map(q('.map'), { zoomControl: false }).setView([10.8, 78.5], 7);
