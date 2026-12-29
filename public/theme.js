@@ -70,18 +70,19 @@ const l2=login;login=s=>{l2(s);const r=$('sb').querySelector('.road');if(!r)retu
 banner();
 })();
 
-// Theme switcher: the choice is remembered on this device
+// Light / dark switch at the top right, remembered on this device
 (()=>{
-const themes=[['gold','Gold','#ffc21a'],['ocean','Ocean blue','#38bdf8'],['emerald','Emerald green','#34d399']];
-let now='gold';
-try{now=localStorage.getItem('theme')||'gold'}catch{}
-function dots(){
- const h=$('m').querySelector('.hero');if(!h)return;
- h.querySelector('.dots')?.remove();
- h.insertAdjacentHTML('beforeend',`<div class="dots">${themes.map(([id,n,c])=>`<button data-t="${id}" style="background:${c}" aria-label="${n} theme" title="${n}" aria-pressed="${id===now}"></button>`).join('')}</div>`);
- h.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>set(b.dataset.t));
+const moon='<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg>';
+const sun='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
+let mode='dark';
+try{mode=localStorage.getItem('mode')||'dark'}catch{}
+const b=document.createElement('button');b.id='mode';$('app').appendChild(b);
+function set(m){
+ mode=m;document.documentElement.dataset.mode=m;
+ b.innerHTML=m==='dark'?moon:sun;
+ b.setAttribute('aria-label',m==='dark'?'Switch to light theme':'Switch to dark theme');
+ try{localStorage.setItem('mode',m)}catch{}
 }
-function set(t){now=t;document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch{}dots()}
-const g3=go;go=async t=>{await g3(t);dots()};
-set(now);
+b.onclick=()=>set(mode==='dark'?'light':'dark');
+set(mode);
 })();
