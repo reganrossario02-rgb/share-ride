@@ -36,13 +36,13 @@
     const timer = setTimeout(end, 9000);
   });
 
-  where = async () => {
+  window.pickOnMap = async (o = {}) => {
     sheet(`<div class="mr"><div class="map"></div><div class="pin" hidden></div>
       <button class="round back" aria-label="Back">&larr;</button><button class="round gps" aria-label="My location">&#9678;</button>
       <div class="panel">Loading map...</div>
       <span class="plan" hidden><input type="date"></span><input type="hidden" id="f"><input type="hidden" id="t"></div>`);
     const root = document.querySelector('#sb .mr'), q = s => root.querySelector(s), panel = q('.panel');
-    let pts = [null, null], active = 0, draft = null, map, layer, turn = 0, date = '';
+    let pts = o.pts || [null, null], active = o.active || 0, draft = null, map, layer, turn = 0, date = '';
     const label = i => i === 0 ? 'pickup' : i === pts.length - 1 ? 'drop' : 'stop';
     const pin = on => { q('.pin').hidden = !on; if (on) requestAnimationFrame(place); };
     const place = () => {
@@ -68,7 +68,7 @@
       const show = () => { panel.querySelector('.card b').textContent = draft.title; panel.querySelector('.card small').textContent = draft.sub; };
       show();
       const next = pts.findIndex((x, i) => !x && i !== active);
-      panel.querySelector('.ok').textContent = next < 0 ? 'Confirm ' + label(active) : 'Select ' + label(next);
+      panel.querySelector('.ok').textContent = (next < 0 || o.onPick) ? 'Confirm ' + label(active) : 'Select ' + label(next);
       panel.querySelector('.change').onclick = change;
       panel.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
         const name = b.dataset.s || (prompt('Name this place') || '').trim();
@@ -79,7 +79,7 @@
         const note = panel.querySelector('.note').value.trim();
         pts[active] = note ? { ...draft, title: note + ', ' + draft.title } : draft;
         draft = null; pin(false);
-        const todo = pts.findIndex(x => !x);
+        if (o.onPick) return o.onPick(pts[active]); const todo = pts.findIndex(x => !x);
         if (todo < 0) return summary();
         active = todo; change();
       };
@@ -166,7 +166,7 @@
       panel.querySelector('.swap').onclick = () => { pts.reverse(); summary(); };
       panel.querySelector('.main').onclick = () => { q('#f').value = from; q('#t').value = to; q('.plan input').value = date; list(to); };
     }
-    q('.back').onclick = () => shut();
+    q('.back').onclick = () => (o.onBack ? o.onBack() : shut());
     q('.gps').onclick = locate;
     try { await load(); } catch { panel.textContent = 'Map could not load. Check your internet and reopen.'; return; }
     if (!root.isConnected) return;
@@ -190,7 +190,7 @@
       panel.querySelector('.card small').textContent = draft.sub;
       ok.disabled = false;
     });
-    setTimeout(() => map.invalidateSize(), 300);
+    setTimeout(() => map.invalidateSize(), 300); if (o.start === 'edit') return choose(o.point, 17); if (o.start === 'search') return change();
     locate();
   };
 })();
