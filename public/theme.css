@@ -68,3 +68,19 @@ html[data-mode="light"] body{background:var(--bg);color:var(--ink)}
 .wt .addstop{color:var(--y);font-weight:700;padding:8px 0 16px}
 .wt .stop{display:flex;gap:8px;align-items:center}.wt .stop button{width:44px;height:44px;font-size:24px}
 [data-mode="light"] .wt .addstop{color:#946200}
+
+/* ===== One solid top bar ===== */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:60px;background:var(--bg);border-bottom:1px solid var(--l);z-index:4;pointer-events:none}
+#app>select{position:fixed!important;top:10px!important;right:110px!important;margin:0!important;height:40px;z-index:5!important;background:var(--s);border-radius:99px}
+body.guest #app>select{right:205px!important}
+.hero .act{position:fixed;top:10px;right:60px;z-index:5}
+#mode{position:fixed;top:10px;right:12px;z-index:5}
+.hero{padding-top:76px}
+@media(min-width:900px){
+body::before{left:260px;height:68px}
+#app>select{top:14px!important;right:130px!important}
+body.guest #app>select{right:225px!important}
+.hero .act{top:14px;right:76px}
+#mode{top:14px;right:24px}
+.hero{padding-top:84px}
+}
