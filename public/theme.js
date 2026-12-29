@@ -59,3 +59,13 @@ const l1=login;login=async s=>{
  }catch{box.textContent='Could not load Google sign-in'}
 };
 })();
+
+// Car video on the home banner and the login box
+(()=>{
+const clip=c=>`<video class="${c}" src="car.mp4" autoplay muted loop playsinline aria-hidden="true"></video>`;
+const play=v=>{if(v){v.muted=true;v.play().catch(()=>{})}};
+function banner(){const s=$('m').querySelector('.hero .sky');if(!s)return;s.outerHTML=clip('herocar');play($('m').querySelector('.herocar'))}
+const g2=go;go=async t=>{await g2(t);banner()};
+const l2=login;login=s=>{l2(s);const r=$('sb').querySelector('.road');if(!r)return;r.outerHTML=clip('logincar');play($('sb').querySelector('.logincar'))};
+banner();
+})();
