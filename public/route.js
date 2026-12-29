@@ -47,7 +47,7 @@
   function card(done) {
     const d = document.createElement('div');
     d.className = 'geo';
-    d.innerHTML = '<div class="box" role="dialog" aria-modal="true"><h3>Turn on location?</h3>' +
+    d.innerHTML = '<div class="geobox" role="dialog" aria-modal="true"><h3>Turn on location?</h3>' +
       '<p>Share Ride uses your location to set your pickup point and show rides near you. Your browser will ask you to allow it.</p>' +
       '<div class="acts"><button class="no">No, thanks</button><button class="yes">Turn on</button></div></div>';
     document.body.append(d);
