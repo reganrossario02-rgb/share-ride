@@ -40,15 +40,27 @@
   const search0 = q => ask(`${OSM}search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&accept-language=en&q=${encodeURIComponent(q)}`).then(a => a.map(point));
   const saved = () => { try { return JSON.parse(localStorage.getItem('places')) || {}; } catch { return {}; } };
   // listen to the GPS for a few seconds and keep the most accurate reading
-  const gps = () => new Promise((ok, no) => {
+  const gpsPrecise = () => new Promise((ok, no) => {
     if (!navigator.geolocation) return no();
     let best, done = false;
     const end = () => { if (done) return; done = true; navigator.geolocation.clearWatch(id); clearTimeout(timer); best ? ok(best) : no(); };
     const id = navigator.geolocation.watchPosition(p => { if (!best || p.coords.accuracy < best.accuracy) best = p.coords; if (best.accuracy <= 25) end(); },
       e => { if (e.code === 1) end(); }, { enableHighAccuracy: true, maximumAge: 0 });
-    const timer = setTimeout(end, 9000);
+    const timer = setTimeout(end, 6000);
   });
 
+  let refineHook = null;
+  const lastFix = () => { try { return JSON.parse(localStorage.getItem('lastfix')); } catch { return null; } };
+  // quick first reading (about 1 second), then the GPS refines it in the background
+  const gps = () => new Promise((ok, no) => {
+    if (!navigator.geolocation) return no();
+    let sent = false;
+    const give = c => { if (sent) return false; sent = true; try { localStorage.setItem('lastfix', JSON.stringify({ latitude: c.latitude, longitude: c.longitude, accuracy: c.accuracy })); } catch {} ok(c); return true; };
+    navigator.geolocation.getCurrentPosition(p => give(p.coords),
+      e => { if (e.code === 1) { if (!sent) { sent = true; no(); } } else { const l = lastFix(); if (l) give(l); } },
+      { enableHighAccuracy: false, maximumAge: 600000, timeout: 2500 });
+    gpsPrecise().then(c => { if (!give(c) && refineHook) refineHook(c); }).catch(() => { if (!sent) { sent = true; no(); } });
+  });
   window.pickOnMap = async (o = {}) => {
     sheet(`<div class="mr"><div class="map"></div><div class="pin" hidden></div>
       <button class="round back" aria-label="Back">&larr;</button><button class="round gps" aria-label="My location">&#9678;</button>
@@ -135,7 +147,7 @@
       const target = active, mine = ++turn;
       panel.textContent = 'Finding your exact location...';
       try {
-        const c = await gps(); fix = c; const p = await reverse(c.latitude, c.longitude);
+        const c = await gps(); fix = c; const p = await quick(c, mine);
         if (mine !== turn || !root.isConnected) return;
         active = target;
         choose({ ...p, lat: c.latitude, lon: c.longitude }, c.accuracy > 500 ? 15 : 18);
@@ -191,7 +203,7 @@
       try {
         const c = await gps();
         fix = c;
-        const p = await reverse(c.latitude, c.longitude).catch(() => ({ city: 'Current location', title: 'Current location', sub: '', name: 'Current location' }));
+        const p = await quick(c, mine);
         if (mine !== turn || !root.isConnected) return;
         choose({ ...p, lat: c.latitude, lon: c.longitude }, c.accuracy > 500 ? 15 : 18);
         L.circle([c.latitude, c.longitude], { radius: c.accuracy, color: '#2f7cf6', weight: 1, fillOpacity: .12 }).addTo(layer);
@@ -200,13 +212,31 @@
         note('Could not get your location. Turn on location in your phone and allow it for this site.');
       }
     };
+    const quick = async (c, mine) => {
+      if (mine === turn && root.isConnected) {
+        choose({ lat: c.latitude, lon: c.longitude, city: 'Current location', title: 'Finding your address...', sub: '', name: '' }, c.accuracy > 500 ? 15 : 18);
+        const b = panel.querySelector('.ok'); if (b) b.disabled = true;
+        L.circle([c.latitude, c.longitude], { radius: c.accuracy, color: '#2f7cf6', weight: 1, fillOpacity: .12 }).addTo(layer);
+      }
+      return reverse(c.latitude, c.longitude).catch(() => ({ city: 'Current location', title: 'Current location', sub: '', name: 'Current location' }));
+    };
+    refineHook = async c => {
+      if (!root.isConnected || !map || !draft || !fix || !(c.accuracy < fix.accuracy * 0.8)) return;
+      if (Math.abs(draft.lat - fix.latitude) > 1e-7 || Math.abs(draft.lon - fix.longitude) > 1e-7) return;
+      const nt = panel.querySelector('.note'); if (nt && nt.value) return;
+      const before = draft; fix = c;
+      const p = await reverse(c.latitude, c.longitude).catch(() => null);
+      if (!root.isConnected || draft !== before) return;
+      choose({ ...(p || before), lat: c.latitude, lon: c.longitude }, c.accuracy > 500 ? 15 : 18);
+      L.circle([c.latitude, c.longitude], { radius: c.accuracy, color: '#2f7cf6', weight: 1, fillOpacity: .12 }).addTo(layer);
+    };
     q('.gps').onclick = recenter;
     try { await load(); } catch { panel.textContent = 'Map could not load. Check your internet and reopen.'; return; }
     if (!root.isConnected) return;
     map = L.map(q('.map'), { zoomControl: false }).setView([10.8, 78.5], 7);
     const carto = KEY.length > 12;
-    L.tileLayer(carto ? `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${KEY}` : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-      { maxZoom: 20, maxNativeZoom: carto ? 20 : 19, detectRetina: !carto, attribution: '&copy; OpenStreetMap' + (carto ? ' &copy; CARTO' : ' contributors') }).addTo(map);
+    L.tileLayer(carto ? `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${KEY}` : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+      { maxZoom: 20, maxNativeZoom: 20, detectRetina: false, attribution: '&copy; OpenStreetMap' + ' &copy; CARTO' }).addTo(map);
     layer = L.layerGroup().addTo(map);
     let moved = 0;
     map.on('dragstart', () => { turn++; });
