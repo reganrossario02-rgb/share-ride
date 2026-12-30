@@ -1,0 +1,37 @@
+/* Share Ride skin: cream, forest green, minimal. Loads last. */
+:root,html[data-mode="dark"]{--bg:#0d1511;--s:#16211b;--l:#26352b;--ink:#eef2ea;--d:#9aa89d;--g:#2f7a56;--gt:#fff;--ga:#8fd0aa;--gs:#1c2b22;--y:#2f7a56}
+html[data-mode="light"]{--bg:#f4f2ea;--s:#fff;--l:#e5e1d4;--ink:#16231c;--d:#677267;--g:#14452f;--gt:#fff;--ga:#14452f;--gs:#e9efe1;--y:#14452f}
+
+/* primary buttons and selected states */
+html .main,html .plan .find,html .mr .panel .main,html .geo .acts .yes,html .top button.on,html .chip.on,html .res .bar button.on,html .search .round,html .act .signin{background:var(--g)!important;color:var(--gt)!important;border-color:transparent}
+html .plan .find{box-shadow:none}
+html .res .who i{background:var(--gs);color:var(--ga)}
+html .promo{background:var(--g)!important;color:#fff!important}
+
+/* accent text */
+html em,html .head button,html .wt .addstop,html nav .on,html .big i,html #app>nav .promo2 button{color:var(--ga)!important}
+html .big i,html #app>nav .promo2 button{border-color:var(--ga)!important}
+html .head h2::after{background:var(--g)}
+html #app>nav::before{color:var(--ga)}
+
+/* desktop sidebar: active item is a dark green pill */
+@media(min-width:900px){
+html #app>nav button.on{background:var(--g)!important;color:var(--gt)!important}
+}
+
+/* sheets and inputs */
+html #sh>div{background:var(--s)}
+html[data-mode="light"] main input,html[data-mode="light"] main select{border-color:var(--l)}
+
+/* soft cards in light mode */
+html[data-mode="light"] .row,html[data-mode="light"] .ride,html[data-mode="light"] .tile,html[data-mode="light"] .res .card,html[data-mode="light"] .big,html[data-mode="light"] .plan .route,html[data-mode="light"] .search,html[data-mode="light"] .promo2{box-shadow:0 1px 2px #1a2e2210,0 10px 28px #1a2e2210}
+html[data-mode="light"] .plan .route{background:linear-gradient(160deg,var(--gs),var(--s))}
+html .res .card:hover,html .plan .popular button:hover,html .search:hover{border-color:var(--g)}
+
+/* splash and logo mark */
+html #sp{background:radial-gradient(circle at 50% 38%,#17402e,#050d09 62%)}
+html #sp .mk{filter:drop-shadow(0 14px 34px #3f946855)}
+html #sp i{background:linear-gradient(90deg,#3f9468,#d6ecde)}
+#gold stop:nth-child(1){stop-color:#d6ecde}
+#gold stop:nth-child(2){stop-color:#8fcaa6}
+#gold stop:nth-child(3){stop-color:#3f9468}
