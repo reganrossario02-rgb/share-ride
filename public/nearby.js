@@ -1,7 +1,7 @@
-/* Home: rides starting near you, listed as soon as location is on */
+/* Home: one button that opens the page of rides starting near you */
 (() => {
   const css = document.createElement('style');
-  css.textContent = '.near{margin:14px 0}.near h2{margin:0 0 6px;font-size:17px}.near .row{display:flex;gap:12px;width:100%;text-align:left}.near .row>div{flex:1;min-width:0}';
+  css.textContent = '.near{margin:14px 0}.near h1{margin:12px 0}.nearbtn{display:block;width:100%;margin:14px 0;text-align:center}.near .row{display:flex;gap:12px;width:100%;text-align:left}.near .row>div{flex:1;min-width:0}';
   document.head.append(css);
 
   function open(r) {
@@ -17,7 +17,7 @@
 
   async function load(box) {
     const say = (text, button) => {
-      box.innerHTML = `<h2>Rides near you</h2><small>${esc(text)}</small>` + (button ? `<button class="main">${button}</button>` : '');
+      box.innerHTML = `<h1>Rides near you</h1><small>${esc(text)}</small>` + (button ? `<button class="main">${button}</button>` : '');
       if (button) box.querySelector('.main').onclick = () => load(box);
     };
     say('Finding rides near you...');
@@ -28,7 +28,7 @@
       const rides = await api('/api/nearby', { lat: at.latitude, lon: at.longitude });
       if (!box.isConnected) return;
       if (!rides.length) return say('No upcoming rides start within 25 km of you.', 'Check again');
-      box.innerHTML = '<h2>Rides near you</h2>';
+      box.innerHTML = '<h1>Rides near you</h1>';
       rides.forEach(r => {
         const b = document.createElement('button');
         b.className = 'row';
@@ -39,17 +39,25 @@
     } catch (e) { say(e.message, 'Try again'); }
   }
 
-  async function show() {
-    const after = document.querySelector('#m .uhome .usearch');
-    if (tab !== 'home' || !after || !navigator.geolocation || document.querySelector('#m .near')) return;
+  function page() {
+    const m = $('m');
+    m.innerHTML = '<button class="pill">&lsaquo; Back</button>';
+    m.firstChild.onclick = () => go('home');
     const box = document.createElement('section');
     box.className = 'near';
-    after.after(box);
-    box.innerHTML = '<h2>Rides near you</h2><small>Turn on location to see rides starting close to you.</small><button class="main">Turn on location</button>';
-    box.querySelector('.main').onclick = () => load(box);
-    try {
-      if ((await navigator.permissions.query({ name: 'geolocation' })).state === 'granted') load(box);
-    } catch {} // some browsers cannot tell; the button still works
+    m.append(box);
+    m.scrollTop = 0;
+    load(box);
+  }
+
+  function show() {
+    const after = document.querySelector('#m .uhome .usearch');
+    if (tab !== 'home' || !after || !navigator.geolocation || document.querySelector('#m .nearbtn')) return;
+    const b = document.createElement('button');
+    b.className = 'main nearbtn';
+    b.textContent = 'See rides near you';
+    b.onclick = page;
+    after.after(b);
   }
 
   const previous = go;
