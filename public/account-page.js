@@ -61,11 +61,11 @@
     if (h1) h1.textContent = 'Account';
     const add = html => { wrap.insertAdjacentHTML('beforeend', html); return wrap.lastElementChild; };
     const who = add('<div class="acard">Loading...</div>');
-    const seg = add('<div class="aseg"><button data-r="ride">Get rides</button><button data-r="offer">Offer rides</button></div>');
+    const seg = add('<div class="aseg"><button data-r="ride">Get rides</button><button data-r="offer">Post rides</button></div>');
     const title = add('<h3></h3>');
     const driving = add('<div class="ap"></div>');
     groups.drive.forEach(r => driving.append(r));
-    const join = add(`<button class="row">${icon('car')}<div><b>Start offering rides</b><small>Add your vehicle and documents</small></div>&rsaquo;</button>`);
+    const join = add(`<button class="row">${icon('car')}<div><b>Start posting rides</b><small>Add your vehicle and documents</small></div>&rsaquo;</button>`);
     const show = () => {
       const offer = role() === 'offer';
       seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.r === role()));

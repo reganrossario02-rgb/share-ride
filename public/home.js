@@ -55,7 +55,7 @@
       ${tabs()}
       <div class="uq">${tiles}</div>
       <h2 class="uh2">${title}</h2><div class="ul">${list}</div>
-      <div class="upromo"><div><b>Driving somewhere?</b><small>Offer your empty seats and share the fuel cost.</small></div><button onclick="go('post')">Offer a ride</button></div>
+      <div class="upromo"><div><b>Driving somewhere?</b><small>Offer your empty seats and share the fuel cost.</small></div><button onclick="go('post')">Post a ride</button></div>
     </div>`;
     m.querySelectorAll('.uq button').forEach(b => { b.onclick = () => { k = TILES[+b.dataset.t][2]; where(); }; });
     m.querySelectorAll('.ul button').forEach((b, i) => { b.onclick = () => openWith(rows[i].from, rows[i].to); });

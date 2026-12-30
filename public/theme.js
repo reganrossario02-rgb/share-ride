@@ -3,7 +3,7 @@ const A=k=>`<svg class="ic" viewBox="0 0 24 24"><path d="${k}"/></svg>`,arrow=A(
 const sky=`<svg class="sky" viewBox="0 0 800 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path fill="#1c1a2a" d="M0 130h60V90h30v40h40V70h36v60h30V95h50v35h30V55h34v75h40V85h44v45h36V40h28v90h50V75h40v55h36V60h44v70h52V95h60v40H0z"/><path fill="none" stroke="#ffc21a" stroke-width="3" d="M330 260C200 180 260 140 560 130M800 215C520 185 450 150 560 130"/><path fill="none" stroke="#ffc21a" stroke-opacity=".2" stroke-width="14" d="M330 260C200 180 260 140 560 130"/><use href="#car" x="520" y="95" width="240" height="120"/></svg>`;
 function paint(){
  const n=$('n');
- if(!n.querySelector('.sx'))n.insertAdjacentHTML('beforeend',`<div class="sx promo2"><svg viewBox="0 0 120 60"><use href="#car"/></svg><b>Ride Together.<br><em>Go Further.</em></b><button data-go="post">Share a Ride ${arrow}</button></div><div class="sx foot"><button data-go="me">Settings</button><button data-out>Log out</button></div>`);
+ if(!n.querySelector('.sx'))n.insertAdjacentHTML('beforeend',`<div class="sx promo2"><svg viewBox="0 0 120 60"><use href="#car"/></svg><b>Ride Together.<br><em>Go Further.</em></b><button data-go="post">Post a ride ${arrow}</button></div><div class="sx foot"><button data-go="me">Settings</button><button data-out>Log out</button></div>`);
  n.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  n.querySelector('[data-out]').onclick=async()=>{await api('/api/logout',{});location.reload()};
  if(tab!='home')return;
