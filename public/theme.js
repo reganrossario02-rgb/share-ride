@@ -74,16 +74,17 @@ banner();
 (()=>{
 const moon='<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4 8.5 8.5 0 1020 14.5z"/></svg>';
 const sun='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>';
-let mode=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
-try{mode=localStorage.getItem('mode')||mode}catch{}
+// light is the default; dark only when the user chooses it
+let mode='light';
+try{if(localStorage.getItem('theme')==='dark')mode='dark'}catch{}
 const b=document.createElement('button');b.id='mode';$('app').appendChild(b);
 function set(m){
  mode=m;document.documentElement.dataset.mode=m;
  b.innerHTML=m==='dark'?moon:sun;
  b.setAttribute('aria-label',m==='dark'?'Switch to light theme':'Switch to dark theme');
- try{localStorage.setItem('mode',m)}catch{}
+
 }
-b.onclick=()=>set(mode==='dark'?'light':'dark');
+b.onclick=()=>{set(mode==='dark'?'light':'dark');try{localStorage.setItem('theme',mode)}catch{}};
 set(mode);
 })();
 
