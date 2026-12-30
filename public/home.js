@@ -47,15 +47,18 @@
     m.innerHTML = `<div class="uhome">
       <div class="uh"><div class="ub"><i>${S(I.pin)}</i><b>Share Ride</b></div>
         <div class="ua"><button class="ulogin" onclick="login()">Log in</button><button aria-label="Notifications" onclick="bell()">${S(I.bell)}</button></div></div>
-      <h1 class="ug"></h1><p class="ugs"></p>
-      <button class="usearch" onclick="where()">${S(I.search)}<b>Where to?</b><span>${S(I.clock)}Any time</span></button>
+      <div class="uhero"><video class="uvideo" src="car.mp4" autoplay muted loop playsinline aria-hidden="true"></video><h1 class="ug"></h1><p class="ugs"></p></div>
       ${tabs()}
+      <button class="usearch" onclick="where()">${S(I.search)}<b>Where to?</b><span>${S(I.clock)}Any time</span><em>${S('M5 12h14M13 6l6 6-6 6')}</em></button>
       <div class="uq">${tiles}</div>
       ${rows.length ? `<h2 class="uh2">Recent places</h2><div class="ul">${list}</div>` : ''}
       <div class="upromo"><div><b>Driving somewhere?</b><small>Offer your empty seats and share the fuel cost.</small></div><button onclick="go('post')">Post a ride</button></div>
     </div>`;
     m.querySelectorAll('.uq button').forEach(b => { b.onclick = () => { k = TILES[+b.dataset.t][2]; where(); }; });
     m.querySelectorAll('.ul button').forEach((b, i) => { b.onclick = () => openWith(rows[i].from, rows[i].to); });
+    const v = m.querySelector('.uvideo');
+    v.muted = true;
+    v.play().catch(() => {});
     if (typeof me !== 'undefined' && me) greet(me);
     else { greet(null); api('/api/me').then(u => { if (u) greet(u); }).catch(() => {}); }
   }
