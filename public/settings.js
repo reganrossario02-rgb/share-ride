@@ -1,7 +1,7 @@
 /* Language and theme live inside Settings for logged-in users */
 (() => {
   const css = document.createElement('style');
-  css.textContent = 'html body:not(.guest) #mode,html body:not(.guest) #app>select{display:none!important}#sLang{width:100%;padding:12px;border-radius:12px;margin:6px 0 14px}';
+  css.textContent = 'html body:not(.guest) #mode,html body:not(.guest) #app>select{display:none!important}#sLang{width:100%;padding:12px;border-radius:12px;margin:6px 0 14px}@media(min-width:900px){html body.guest #mode,html body.guest #app>select,html body.guest .uhome .ulogin{display:none!important}}';
   document.head.append(css);
   const lang = () => document.querySelector('#app>select');
   const dark = () => document.documentElement.dataset.mode === 'dark';
@@ -40,7 +40,7 @@
 
   document.addEventListener('click', e => {
     const side = e.target.closest('#n .foot [data-go="me"]');
-    if (!side || document.body.classList.contains('guest')) return;
+    if (!side) return;
     e.preventDefault(); e.stopPropagation(); open();
   }, true);
 
