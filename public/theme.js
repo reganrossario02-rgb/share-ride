@@ -10,7 +10,7 @@ function paint(){
  const m=$('m'),old=[...m.children],end=old.findIndex(e=>e.classList.contains('bento'));
  if(m.querySelector('.hero')||end<0)return;
  const extra=old.slice(end+1);
- const recent=[['Coimbatore','Gandhipuram, Tamil Nadu'],['Madurai','Mattuthavani, Tamil Nadu']].map(a=>`<button class="row" onclick="list('${a[0]}')">${ic('clock')}<div><b>${a[0]}</b><small>${a[1]}</small></div>›</button>`).join('');
+ const recent='';
  const card=(x,a,b,c,t,d)=>`<button class="big" onclick="where()">${scene(x,a,b,c)}<span><b>${t}</b><small>${d}</small></span><i>${arrow}</i></button>`;
  const chip=(t,p,on)=>`<button class="chip${on?' on':''}" onclick="where()">${A(p)}${t}</button>`;
  m.innerHTML=`<header class="hero">${sky}<div class="act"><button class="signin" onclick="login()">Log in</button><button aria-label="Notifications" onclick="bell()">${A('M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4')}</button><button aria-label="Account" onclick="go('me')">${ic('me')}</button></div><h1>Share <em>Ride</em></h1><p>Travel smarter. Together.</p></header>${tabs()}

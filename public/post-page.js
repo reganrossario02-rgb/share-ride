@@ -31,8 +31,8 @@
     const card = (title, ...items) => { const c = el('section', 'pp-card'); c.append(el('h2', '', title), ...items); return c; };
     const wrap = el('div', 'pp-wrap'), two = el('div', 'pp-two'), total = el('p', 'pp-total'), top = m.querySelector('.top');
     total.setAttribute('aria-live', 'polite');
-    from.placeholder = 'Example: Madurai bus stand';
-    to.placeholder = 'Example: Coimbatore';
+    from.placeholder = 'Pickup location';
+    to.placeholder = 'Drop location';
     price.placeholder = 'Example: 200';
     price.min = 0;
     const now = new Date();

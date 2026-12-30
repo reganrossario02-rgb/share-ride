@@ -1,26 +1,8 @@
-/* Whole search bar clickable, popular routes, and ride results with sort and filters */
+/* Whole search bar clickable, and ride results with sort and filters */
 (() => {
   document.addEventListener('click', e => {
     if (e.target.closest('.search') && !e.target.closest('button')) where();
   });
-
-  const open = where;
-  where = () => {
-    open();
-    const plan = document.querySelector('#sb .plan');
-    plan.querySelector('.route').insertAdjacentHTML('afterend', '<div class="popular"></div>');
-    [['Chennai', 'Coimbatore'], ['Chennai', 'Trichy'], ['Madurai', 'Chennai'], ['Coimbatore', 'Kochi']].forEach(([a, b]) => {
-      const chip = document.createElement('button');
-      chip.textContent = `${a} \u2192 ${b}`;
-      chip.onclick = () => {
-        plan.querySelector('#f').value = a;
-        const t = plan.querySelector('#t');
-        t.value = b;
-        t.dispatchEvent(new Event('change', { bubbles: true }));
-      };
-      plan.querySelector('.popular').append(chip);
-    });
-  };
 
   const hour = text => {
     const m = String(text).match(/(\d+):(\d+)\s*([AP]M)/i);

@@ -35,8 +35,6 @@
     Object.entries(read('places') || {}).slice(0, 2).forEach(([name, p]) =>
       out.push({ ic: 'pin', t: name, s: [p.title, p.sub].filter(Boolean).join(', '), from: '', to: p.city || p.title || '' }));
     (read('recent') || []).slice(0, 4 - out.length).forEach(r => out.push({ ic: 'clock', t: r.n, s: '', from: '', to: r.n }));
-    if (!out.length) [['Chennai', 'Coimbatore'], ['Chennai', 'Trichy'], ['Madurai', 'Chennai']].forEach(([a, b]) =>
-      out.push({ ic: 'route', t: a + ' to ' + b, s: 'Popular route', from: a, to: b }));
     return out;
   }
 
@@ -44,7 +42,6 @@
     const m = document.getElementById('m');
     if (!m || tab !== 'home') return;
     const rows = rowsData();
-    const title = rows[0].ic === 'route' ? 'Popular routes' : 'Recent places';
     const tiles = TILES.map((t, i) => `<button data-t="${i}"><i>${S(I[t[1]])}</i>${t[0]}</button>`).join('');
     const list = rows.map(r => `<button><i>${S(I[r.ic])}</i><div><b>${esc(r.t)}</b>${r.s ? `<small>${esc(r.s)}</small>` : ''}</div>${S(I.arrow)}</button>`).join('');
     m.innerHTML = `<div class="uhome">
@@ -54,7 +51,7 @@
       <button class="usearch" onclick="where()">${S(I.search)}<b>Where to?</b><span>${S(I.clock)}Any time</span></button>
       ${tabs()}
       <div class="uq">${tiles}</div>
-      <h2 class="uh2">${title}</h2><div class="ul">${list}</div>
+      ${rows.length ? `<h2 class="uh2">Recent places</h2><div class="ul">${list}</div>` : ''}
       <div class="upromo"><div><b>Driving somewhere?</b><small>Offer your empty seats and share the fuel cost.</small></div><button onclick="go('post')">Post a ride</button></div>
     </div>`;
     m.querySelectorAll('.uq button').forEach(b => { b.onclick = () => { k = TILES[+b.dataset.t][2]; where(); }; });

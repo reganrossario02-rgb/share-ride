@@ -5,8 +5,8 @@ const isoDay = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toIS
 where = (pre) => {
   const p = Object.assign({ from: '', to: '', date: '' }, pre || lastSearch);
   sheet(`<h1>Plan your ride</h1>
-    <input id="f" placeholder="From, e.g. Chennai (optional)" value="${esc(p.from)}">
-    <input id="t" placeholder="To, e.g. Coimbatore (optional)" value="${esc(p.to)}">
+    <input id="f" placeholder="From (optional)" value="${esc(p.from)}">
+    <input id="t" placeholder="To (optional)" value="${esc(p.to)}">
     <input id="dt" type="date" min="${isoDay(new Date())}" aria-label="Date" value="${esc(p.date)}">
     <button class="main" onclick="runSearch()">Search rides</button>`);
 };
