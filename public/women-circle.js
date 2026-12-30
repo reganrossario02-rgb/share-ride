@@ -1,57 +1,103 @@
-// "Women's Circle" look for the Women only page. Only changes the page whose heading reads "Women only".
+// "Women's Circle" page. Applies only where a heading reads "Women only".
 (() => {
   const css = `
-.wc-page{background:#fbf1f4!important;color:#3d1126!important;border-radius:24px;padding:0 0 28px!important;overflow:hidden;position:relative}
-.wc-hero{position:relative;height:170px;background:linear-gradient(160deg,#c24a7d,#e58aa8);margin:-1px -1px 0;overflow:hidden}
-.wc-hero svg.wave{position:absolute;left:0;bottom:-1px;width:100%;height:90px}
-.wc-badge{position:absolute;top:18px;right:18px;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.92);color:#8e2a5a;font-size:12px;font-weight:600}
-.wc-shield{position:absolute;left:50%;top:34px;transform:translateX(-50%);width:76px;height:88px}
-.wc-title{font-size:28px!important;font-weight:700!important;text-align:center;color:#3d1126!important;margin:18px 0 4px!important;letter-spacing:-.01em}
-.wc-tag{text-align:center;color:#8a5a6e;font-size:15px;margin:0 0 22px}
-.wc-page .wc-btn{display:flex!important;align-items:center;justify-content:center;gap:10px;width:calc(100% - 40px)!important;margin:0 20px 12px!important;height:52px;border-radius:999px!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important;text-align:center}
+.wc-page{background:#fbf1f4!important;color:#3d1126!important;border-radius:24px;overflow:hidden;padding:0 0 26px!important;position:relative;box-sizing:border-box}
+.wc-hero{position:relative;height:200px;background:linear-gradient(160deg,#b8457a 0%,#d77a9b 70%,#e7a0b8 100%);overflow:hidden}
+.wc-wave{position:absolute;left:0;bottom:-1px;width:100%;height:96px;display:block}
+.wc-top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.wc-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#8e2a5a;font:600 13px/1 inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.wc-pill:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.wc-shield{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:70px;height:82px;z-index:1}
+.wc-body{padding:0 22px;text-align:center}
+.wc-title{font-size:26px!important;font-weight:700!important;color:#3d1126!important;margin:14px 0 6px!important;letter-spacing:-.01em;text-align:center}
+.wc-tag{color:#8a5a6e;font-size:15px;margin:0 0 14px}
+.wc-rule{width:36px;height:3px;border-radius:3px;background:#d77a9b;margin:0 auto 22px}
+.wc-page .wc-btn{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:52px;margin:0 0 12px!important;border-radius:999px!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important;box-sizing:border-box}
 .wc-page .wc-solid{background:#b03d6c!important;color:#fff!important;border:0!important}
 .wc-page .wc-line{background:transparent!important;color:#b03d6c!important;border:1.5px solid #d99ab3!important}
 .wc-page .wc-btn:focus-visible{outline:2px solid #b03d6c;outline-offset:3px}
+.wc-note{color:#8a5a6e;font-size:12px;margin-top:6px}
 `;
   const style = document.createElement('style');
   style.textContent = css;
   document.head.append(style);
 
-  const SHIELD = `<svg class="wc-shield" viewBox="0 0 76 88" aria-hidden="true">
-    <path d="M38 4l30 11v25c0 22-13 36-30 44C21 76 8 62 8 40V15z" fill="#fff" fill-opacity=".95"/>
-    <circle cx="38" cy="38" r="13" fill="none" stroke="#b03d6c" stroke-width="4"/>
-    <path d="M38 51v16M30 60h16" stroke="#b03d6c" stroke-width="4" stroke-linecap="round"/></svg>`;
-  const WAVE = `<svg class="wave" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 60C80 20 160 20 220 52s120 40 180 6V120H0z" fill="#fbf1f4"/></svg>`;
+  const SHIELD = `<svg class="wc-shield" viewBox="0 0 70 82" aria-hidden="true">
+    <path d="M35 3l30 11v25c0 21-13 34-30 41C18 73 5 60 5 39V14z" fill="#fff" fill-opacity=".96"/>
+    <circle cx="35" cy="35" r="12" fill="none" stroke="#b03d6c" stroke-width="4"/>
+    <path d="M35 47v15M28 55h14" stroke="#b03d6c" stroke-width="4" stroke-linecap="round"/></svg>`;
+  const WAVE = `<svg class="wc-wave" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 52C90 14 170 14 230 46s110 38 170 8V96H0z" fill="#fbf1f4"/></svg>`;
 
-  const find = (text) => [...document.querySelectorAll('h1,h2,h3')]
-    .filter(el => el.childElementCount === 0 && el.textContent.trim() === text);
+  const hidden = new Set();
+  let origBack = null;
+  const headings = t => [...document.querySelectorAll('h1,h2,h3')].filter(el => el.textContent.trim() === t);
+  const outerSame = el => { let e = el; while (e.parentElement && e.parentElement.textContent.trim() === el.textContent.trim() && e.parentElement.tagName !== 'BODY') e = e.parentElement; return e; };
+
+  // the app's own back button and the green "Women only" filter chip are replaced by ours
+  const leaveTheirs = (box) => {
+    document.querySelectorAll('button,a,span,div').forEach(el => {
+      if (el.closest('.wc-page') || el.childElementCount > 2) return;
+      const t = el.textContent.trim();
+      if (/^[‹<←\s]*Back$/.test(t) && el.tagName === 'BUTTON') { origBack = origBack || el; hide(el); }
+      if (/^Women only\s*[×✕xX]?$/.test(t) && !el.closest('.wc-page')) hide(outerSame(el));
+    });
+  };
+  const hide = el => { if (el && el.style.display !== 'none') { el.dataset.wcHid = el.style.display || ''; el.style.display = 'none'; hidden.add(el); } };
+  const restore = () => { hidden.forEach(el => { el.style.display = el.dataset.wcHid || ''; }); hidden.clear(); origBack = null; };
+
+  const goBack = () => {
+    if (origBack && origBack.isConnected) return origBack.click();
+    const chip = [...document.querySelectorAll('button,span,div')].find(el => el.childElementCount <= 2 && /^Women only\s*[×✕xX]?$/.test(el.textContent.trim()));
+    if (chip) return chip.click();
+    history.back();
+  };
 
   const paint = () => {
-    for (const head of find('Women only')) {
+    const heads = headings('Women only');
+    if (!heads.length && !document.querySelector('.wc-page')) { if (hidden.size) restore(); return; }
+    if (!heads.length) return;
+    for (const head of heads) {
       if (head.dataset.wc) continue;
-      head.dataset.wc = '1';
       let box = head.parentElement;
       for (let i = 0; i < 5 && box && ![...box.querySelectorAll('button,a')].some(b => /^Book a ride/.test(b.textContent.trim())); i++) box = box.parentElement;
       if (!box) continue;
+      head.dataset.wc = '1';
       box.classList.add('wc-page');
+      leaveTheirs(box);
 
-      head.textContent = "Women\u2019s Circle";
-      head.classList.add('wc-title');
+      const top = document.createElement('div');
+      top.className = 'wc-top';
+      top.innerHTML = '<button type="button" class="wc-pill wc-back" aria-label="Back">&#8249; Back</button><span class="wc-pill">Women-only community</span>';
+      top.querySelector('.wc-back').onclick = goBack;
 
       const hero = document.createElement('div');
       hero.className = 'wc-hero';
-      hero.innerHTML = WAVE + SHIELD + '<span class="wc-badge">Women-only community</span>';
+      hero.innerHTML = WAVE + SHIELD;
+      hero.prepend(top);
       box.prepend(hero);
 
+      const body = document.createElement('div');
+      body.className = 'wc-body';
+      head.textContent = 'Women\u2019s Circle';
+      head.classList.add('wc-title');
+      body.append(head);
       const tag = [...box.querySelectorAll('p,div,span')].find(el => el.childElementCount === 0 && /^Rides by women/.test(el.textContent.trim()));
-      if (tag) tag.classList.add('wc-tag');
-
-      for (const b of box.querySelectorAll('button,a')) {
+      if (tag) { tag.classList.add('wc-tag'); body.append(tag); }
+      const rule = document.createElement('div');
+      rule.className = 'wc-rule';
+      body.append(rule);
+      const buttons = [...box.querySelectorAll('button,a')];
+      buttons.forEach(b => {
         const t = b.textContent.trim();
-        if (/^Book a ride/.test(t)) b.classList.add('wc-btn', 'wc-solid');
-        if (/^Post a ride/.test(t)) b.classList.add('wc-btn', 'wc-line');
-      }
+        if (/^Book a ride/.test(t)) { b.classList.add('wc-btn', 'wc-solid'); body.append(b); }
+        if (/^Post a ride/.test(t)) { b.classList.add('wc-btn', 'wc-line'); body.append(b); }
+      });
+      const note = document.createElement('p');
+      note.className = 'wc-note';
+      note.textContent = 'Rides from women riders and drivers, shared with care.';
+      body.append(note);
+      hero.after(body);
     }
   };
   new MutationObserver(paint).observe(document.body, { childList: true, subtree: true });
