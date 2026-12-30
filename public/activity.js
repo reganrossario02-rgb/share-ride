@@ -125,20 +125,33 @@
     }[view];
     m.innerHTML = `<div class="ac"><h1>Activity</h1><div class="ac-tabs">` +
       Object.entries(NAMES).map(([k, n]) => `<button data-v="${k}" aria-pressed="${k === view}">${n}${k !== 'old' && lists[k].length ? ` (${lists[k].length})` : ''}</button>`).join('') +
-      `</div>${lists[view].join('') || `<div class="ac-empty">${empty[0]}</div>${empty[1]}`}</div>`;
+      `</div>${!loaded ? '<div class="ac-empty">Loading...</div>' : problem ? `<div class="ac-empty">Could not load: ${esc(problem)}</div>` : lists[view].join('') || `<div class="ac-empty">${empty[0]}</div>${empty[1]}`}<small class="ac-empty" style="display:block;font-size:11px">Activity v3</small></div>`;
     m.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => run(b.dataset.a, Number(b.dataset.id)); });
     m.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => { view = b.dataset.v; draw(); }; });
   }
 
-  const previous = go;
-  go = async t => {
-    await previous(t);
-    if (tab !== 'trips') return;
-    try { [books, mine] = await Promise.all([api('/api/bookings'), api('/api/myrides')]); }
-    catch (e) { return msg('Could not load', esc(e.message)); }
+  let loaded = false, problem = '';
+  async function refresh() {
+    try {
+      [books, mine] = await Promise.all([api('/api/bookings'), api('/api/myrides')]);
+      problem = '';
+    } catch (e) { problem = e.message || 'Check your connection and try again.'; }
+    loaded = true;
     if (tab !== 'trips') return;
     trips = books;
-    window.scrollTo(0, 0);
     draw();
+  }
+
+  const previous = go;
+  go = async t => {
+    // An error in older page code must not leave the old Activity screen up
+    try { await previous(t); } catch (e) { console.log('Activity:', e.message); }
+    if (tab === 'trips') { window.scrollTo(0, 0); await refresh(); }
   };
+
+  // If anything else redraws this tab, put the new page straight back
+  const box = document.getElementById('m');
+  new MutationObserver(() => {
+    if (tab === 'trips' && me && !box.querySelector(':scope > .ac')) draw();
+  }).observe(box, { childList: true });
 })();
