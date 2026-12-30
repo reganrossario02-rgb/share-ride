@@ -6,12 +6,21 @@
     temple: ['Temple trips', 'Travel together to temples.'],
     airport: ['Airport and station', 'Share a ride to catch your flight or train.']
   };
+  // soft pink cards, only inside the Women only section
+  const style = document.createElement('style');
+  style.textContent = `
+body[data-section="women"] .ride{position:relative;background:#fdf6f8!important;border:1px solid #e8bccb!important;color:#3d1126!important;box-shadow:none!important;padding-top:30px!important}
+body[data-section="women"] .ride small{color:#8a5a6e!important}
+body[data-section="women"] .ride .price{color:#b03d6c!important}
+body[data-section="women"] .ride::after{content:"Women only";position:absolute;top:9px;left:14px;font-size:11px;font-weight:600;color:#b03d6c;background:#fff;border:1px solid #e8bccb;border-radius:99px;padding:2px 9px}`;
+  document.head.append(style);
+
   let cat = '';
   const tag = document.createElement('button');
   tag.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:999;padding:6px 14px;border-radius:99px;background:var(--g);color:var(--gt);font-weight:700;font-size:13px';
   tag.hidden = true;
   document.body.append(tag);
-  const set = c => { cat = c; tag.hidden = !c; tag.textContent = c ? INFO[c][0] + ' \u2715' : ''; };
+  const set = c => { cat = c; document.body.dataset.section = c || ''; tag.hidden = !c; tag.textContent = c ? INFO[c][0] + ' \u2715' : ''; };
   tag.onclick = () => { set(''); shut(); go('home'); };
 
   /* every ride request made inside a section carries that section */
