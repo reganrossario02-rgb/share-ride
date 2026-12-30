@@ -65,7 +65,7 @@ const baseGo = go;
 go = async t => {
   baseGo(t);
   if (tab === 'post') $('m').querySelector('.main').onclick = async () => {
-    const [f, dest, time, seats, price] = [...$('m').querySelectorAll('input,select')].map(e => e.value);
+    const [f, dest, time, seats, price] = [...$('m').querySelectorAll('input:not(.pp-split),select')].map(e => e.value);
     try {
       await api('/api/rides', { type: k, from: f, to: dest, time, seats: parseInt(seats), price });
       msg('Ride posted', 'Riders can now find it.');

@@ -33,7 +33,7 @@ function guest(){
 const g=go;go=async t=>{
  if(!me&&(t==='trips'||t==='me'))return need(()=>go(t));
  await g(t);paint();guest();
- if(!me&&tab==='post'){const b=$('m').querySelector('.main');b.onclick=()=>need(async()=>{const vals=saved;await go('post');$('m').querySelectorAll('input,select').forEach((el,i)=>el.value=vals[i])});const h=b.onclick;b.onclick=()=>{saved=[...$('m').querySelectorAll('input,select')].map(el=>el.value);h()}}
+ if(!me&&tab==='post'){const b=$('m').querySelector('.main');b.onclick=()=>need(async()=>{const vals=saved;await go('post');$('m').querySelectorAll('input:not(.pp-split),select').forEach((el,i)=>el.value=vals[i])});const h=b.onclick;b.onclick=()=>{saved=[...$('m').querySelectorAll('input:not(.pp-split),select')].map(el=>el.value);h()}}
 };
 paint();guest();
 api('/api/me').then(u=>{if(u){me=u;paint();guest()}});

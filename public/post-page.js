@@ -37,12 +37,23 @@
     price.min = 0;
     const now = new Date();
     time.min = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const day = el('input', 'pp-split'), clock = el('input', 'pp-split');
+    day.type = 'date';
+    clock.type = 'time';
+    day.min = time.min.slice(0, 10);
+    const when = el('div', 'pp-two');
+    when.append(field('Date', day), field('Time', clock));
+    time.style.display = 'none';
+    Object.defineProperty(time, 'value', {
+      get: () => day.value && clock.value ? day.value + 'T' + clock.value : '',
+      set: v => { const [a, b] = String(v).split('T'); day.value = a || ''; clock.value = b || ''; }
+    });
     two.append(field('Seats you can offer', seats), field('Price per seat (\u20B9)', price));
     wrap.append(h1, el('p', 'pp-sub', 'Add your route, time and price. Riders will send you a request.'));
     if (top) wrap.append(top);
     wrap.append(
       card('1. Route', field('Pickup', from, 'Use a town or landmark, not a house address.'), field('Drop', to)),
-      card('2. Departure', field('Date and time', time)),
+      card('2. Departure', when, time),
       card('3. Seats and price', two, total),
       btn);
     m.append(wrap);
