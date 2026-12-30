@@ -58,7 +58,7 @@ trip = i => {
   const x = trips[i];
   sheet(`<h2 style="margin-top:0">${esc(x.from_place)} to ${esc(x.to_place)}</h2><small>${x.time} | ₹${x.price} | ${x.status}</small>` +
     (x.mine && x.status === 'waiting' ? btn('Accept request', `act(${x.id},'accept')`) : '') +
-    (x.status !== 'cancelled' ? btn('Cancel booking', `act(${x.id},'cancel')`) : '') + btn('Close', 'shut()'));
+    (x.status !== 'cancelled' ? btn(x.mine && x.status === 'waiting' ? 'Reject request' : 'Cancel booking', `act(${x.id},'cancel')`) : '') + btn('Close', 'shut()'));
 };
 
 const baseGo = go;

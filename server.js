@@ -47,6 +47,7 @@ require("./privacy")(app);
 require("./google")(app, db);
 require("./profile")(app, db);
 require("./search")(app, db);
+require("./notify")(app, db);
 require("./rides")(app, db);
 require("./verify")(app, db);
 require("./rules")(app, db);
