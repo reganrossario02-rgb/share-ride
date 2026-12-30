@@ -19,8 +19,12 @@ module.exports = (app, db) => {
   app.post("/api/bookings", (req, res, next) => {
     const me = req.session.user;
     if (me) after(res, async () => {
-      const r = (await db.query("SELECT driver_id, from_place, to_place FROM rides WHERE id = $1", [Number(req.body?.rideId) || 0])).rows[0];
-      if (r) await add(r.driver_id, `${me.name} requested a seat: ${r.from_place} to ${r.to_place}`);
+      const r = (await db.query("SELECT driver_id, from_place, to_place, price FROM rides WHERE id = $1", [Number(req.body?.rideId) || 0])).rows[0];
+      if (r) {
+        const wants = String(req.body?.message || "").trim().slice(0, 250), offer = req.body?.offer;
+        await add(r.driver_id, `${me.name} requested a seat: ${r.from_place} to ${r.to_place}` +
+          (wants ? `. Needs: ${wants}` : "") + (Number.isInteger(offer) && offer > 0 && offer < r.price ? `. Offers Rs ${offer}` : ""));
+      }
     });
     next();
   });

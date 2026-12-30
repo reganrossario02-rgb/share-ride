@@ -1,0 +1,144 @@
+/* Activity page: upcoming trips, posted rides and history */
+(() => {
+  const css = document.createElement('style');
+  css.textContent = `#m #mine{display:none}
+  #m .ac{max-width:640px;margin:0 auto}#m .ac h1{margin:0 0 12px}
+  #m .ac-tabs{display:flex;gap:4px;background:var(--s);border:1px solid var(--l);border-radius:99px;padding:4px;margin-bottom:14px}
+  #m .ac-tabs button{flex:1 1 0;width:auto;min-width:0;margin:0;padding:10px 4px;border:0;border-radius:99px;background:none;font-weight:600;font-size:14px;color:var(--d)}
+  #m .ac-tabs button[aria-pressed="true"]{background:var(--g);color:#fff}
+  #m .ac-card{display:block;width:100%;box-sizing:border-box;text-align:left;background:var(--s);border:1px solid var(--l);border-radius:14px;padding:14px;margin-bottom:10px}
+  #m .ac-card b{display:block;font-size:16px;margin-bottom:4px}#m .ac-card small{display:block;color:var(--d)}
+  #m .ac-tag{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--l);font-size:12px;font-weight:600}
+  #m .ac-acts{display:flex;gap:8px;margin:-4px 0 14px}#m .ac-acts button{flex:1 1 0;width:auto;min-width:0;margin:0;padding:10px 4px;border:1px solid var(--l);border-radius:10px;background:var(--s);font-weight:600;font-size:13px;text-align:center;justify-content:center}
+  #m .ac-empty{text-align:center;color:var(--d);padding:32px 8px}
+  @media(max-width:899px){
+    #m .ac{padding-top:68px}
+    #m .ac h1{position:fixed;top:env(safe-area-inset-top,0px);left:16px;height:60px;line-height:60px;margin:0;font-size:22px;z-index:5}
+    #m .ac-tabs{position:sticky;top:calc(68px + env(safe-area-inset-top,0px));z-index:3}}`;
+  document.head.append(css);
+
+  const NAMES = { up: 'Upcoming', posted: 'Posted', old: 'History' };
+  const STATUS = { waiting: 'Waiting for approval', accepted: 'Accepted', cancelled: 'Cancelled' };
+  let view = 'up', books = [], mine = [];
+
+  const booking = (x, i) => `<button class="ac-card" onclick="trip(${i})"><b>${esc(x.from_place)} to ${esc(x.to_place)}</b>
+    <small>${esc(x.time)} · ₹${x.price}</small><small>${x.mine ? 'Rider: ' + esc(x.passenger) : 'Driver: ' + esc(x.driver)}</small>
+    ${x.demands ? `<small>Needs: ${esc(x.demands)}</small>` : ''}
+    <span class="ac-tag">${x.mine && x.status === 'waiting' ? 'New request' : STATUS[x.status] || esc(x.status)}</span></button>`;
+  const acts = list => `<div class="ac-acts">${list.map(([act, id, text]) => `<button data-a="${act}" data-id="${id}">${text}</button>`).join('')}</div>`;
+  const tripCard = (x, i) => booking(x, i) + acts(x.past || x.status === 'cancelled'
+    ? [...(x.past && x.status === 'accepted' ? [['rate', i, 'Rate']] : []), ['again', i, x.mine ? 'Post again' : 'Book again']]
+    : [...(x.status === 'accepted' ? [['chat', i, 'Chat']] : []), ['route', i, 'Route'], ['share', i, 'Share trip']]);
+  const ride = r => {
+    const over = r.past || r.cancelled;
+    return `<div class="ac-card"><b>${esc(r.from)} to ${esc(r.to)}</b>
+      <small>${esc(r.time || '')} · ₹${r.price} per seat</small>${over ? '' : `<small>${r.seats} seat(s) left</small>`}
+      <span class="ac-tag">${r.cancelled ? 'Cancelled' : r.past ? 'Ride over' : 'Live'}</span></div>` +
+      acts(over ? [['repost', r.id, 'Post again']] : [['price', r.id, 'Edit price'], ['shareride', r.id, 'Share'], ['drop', r.id, 'Cancel ride']]);
+  };
+
+  async function share(text) {
+    try {
+      if (navigator.share) await navigator.share({ text });
+      else { await navigator.clipboard.writeText(text); msg('Copied', 'Paste it in any chat to share.'); }
+    } catch (e) { if (e.name !== 'AbortError') msg('Sorry', 'Could not share on this device.'); }
+  }
+
+  async function postAgain(from, to) {
+    await go('post');
+    setTimeout(() => {
+      const f = document.querySelectorAll('#m .pp-card input');
+      if (f[1]) { f[0].value = from; f[1].value = to; }
+    }, 100);
+  }
+
+  function chatWith(x) {
+    sheet(`<h2 style="margin-top:0">${esc(x.mine ? x.passenger : x.driver)}</h2><div id="chLog" style="max-height:45vh;overflow:auto"></div>
+      <input id="chText" maxlength="300" placeholder="Message"><small id="chErr" role="alert"></small>
+      <button class="main" id="chSend">Send</button><button class="main" onclick="shut()">Close</button>`);
+    const log = document.getElementById('chLog'), input = document.getElementById('chText');
+    let seen = '';
+    const load = async () => {
+      try {
+        const list = await api(`/api/bookings/${x.id}/chat`), now = JSON.stringify(list);
+        if (now === seen) return;
+        seen = now;
+        log.innerHTML = list.map(m => `<p style="text-align:${m.mine ? 'right' : 'left'};margin:8px 0"><span style="display:inline-block;padding:8px 12px;border-radius:12px;border:1px solid var(--l)">${esc(m.text)}</span></p>`).join('') || '<small>No messages yet.</small>';
+        log.scrollTop = log.scrollHeight;
+      } catch (e) { document.getElementById('chErr').textContent = e.message; }
+    };
+    document.getElementById('chSend').onclick = async () => {
+      const message = input.value.trim();
+      if (!message) return;
+      try { await api(`/api/bookings/${x.id}/chat`, { message }); input.value = ''; document.getElementById('chErr').textContent = ''; load(); }
+      catch (e) { document.getElementById('chErr').textContent = e.message; }
+    };
+    load();
+    // Stops by itself once the chat is closed
+    const timer = setInterval(() => { if (!log.isConnected || !log.offsetParent) clearInterval(timer); else load(); }, 5000);
+  }
+
+  async function run(act, id) {
+    if (act === 'price') { const r = mine.find(v => v.id === id); return editPrice(r.id, r.price, r.original || r.price); }
+    if (act === 'shareride' || act === 'repost' || act === 'drop') {
+      const r = mine.find(v => v.id === id);
+      if (act === 'shareride') return share(`I am driving ${r.from} to ${r.to} on ${r.time}, ₹${r.price} per seat. Book on Share Ride: ${location.origin}`);
+      if (act === 'repost') return postAgain(r.from, r.to);
+      return sheet(`<h2 style="margin-top:0">Cancel this ride?</h2><small>Riders who requested it will be told.</small>
+        <button class="main" id="acYes">Yes, cancel ride</button><button class="main" onclick="shut()">Keep ride</button>`),
+        void (document.getElementById('acYes').onclick = async () => {
+          try { await api(`/api/rides/${r.id}/cancel`, {}); shut(); go('trips'); }
+          catch (e) { msg('Not cancelled', esc(e.message)); }
+        });
+    }
+    const x = books[id];
+    if (act === 'chat') return chatWith(x);
+    if (act === 'rate') {
+      sheet(`<h2 style="margin-top:0">Rate ${esc(x.mine ? x.passenger : x.driver)}</h2><div class="ac-acts">${[1, 2, 3, 4, 5].map(n => `<button class="main" data-star="${n}">${n} ★</button>`).join('')}</div><small id="rtErr" role="alert"></small><button class="main" onclick="shut()">Close</button>`);
+      document.querySelectorAll('[data-star]').forEach(b => { b.onclick = async () => {
+        try { await api(`/api/bookings/${x.id}/rate`, { stars: Number(b.dataset.star) }); msg('Thank you', 'Your rating is saved.'); }
+        catch (e) { $('rtErr').textContent = e.message; }
+      }; });
+      return;
+    }
+    if (act === 'route') return window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(x.from_place)}&destination=${encodeURIComponent(x.to_place)}`, '_blank', 'noopener');
+    if (act === 'share') return share(`My Share Ride trip: ${x.from_place} to ${x.to_place}, ${x.time}. Driver: ${x.driver}.`);
+    if (x.mine) return postAgain(x.from_place, x.to_place);
+    await go('home');
+    where();
+    const f = document.getElementById('f'), t = document.getElementById('t');
+    if (f && t) { f.value = x.from_place; t.value = x.to_place; }
+  }
+
+  function draw() {
+    const m = document.getElementById('m');
+    const all = books.map((x, i) => [x, i]);
+    const lists = {
+      up: all.filter(([x]) => !x.past && x.status !== 'cancelled').map(a => tripCard(...a)),
+      posted: mine.filter(r => !r.past && !r.cancelled).map(ride),
+      old: all.filter(([x]) => x.past || x.status === 'cancelled').map(a => tripCard(...a)).concat(mine.filter(r => r.past || r.cancelled).map(ride))
+    };
+    const empty = {
+      up: ['No upcoming trips.', `<button class="main" onclick="go('home');where()">Find a ride</button>`],
+      posted: ['You have not posted a ride.', `<button class="main" onclick="go('post')">Post a ride</button>`],
+      old: ['Nothing here yet.', '']
+    }[view];
+    m.innerHTML = `<div class="ac"><h1>Activity</h1><div class="ac-tabs">` +
+      Object.entries(NAMES).map(([k, n]) => `<button data-v="${k}" aria-pressed="${k === view}">${n}${k !== 'old' && lists[k].length ? ` (${lists[k].length})` : ''}</button>`).join('') +
+      `</div>${lists[view].join('') || `<div class="ac-empty">${empty[0]}</div>${empty[1]}`}</div>`;
+    m.querySelectorAll('[data-a]').forEach(b => { b.onclick = () => run(b.dataset.a, Number(b.dataset.id)); });
+    m.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => { view = b.dataset.v; draw(); }; });
+  }
+
+  const previous = go;
+  go = async t => {
+    await previous(t);
+    if (tab !== 'trips') return;
+    try { [books, mine] = await Promise.all([api('/api/bookings'), api('/api/myrides')]); }
+    catch (e) { return msg('Could not load', esc(e.message)); }
+    if (tab !== 'trips') return;
+    trips = books;
+    window.scrollTo(0, 0);
+    draw();
+  };
+})();

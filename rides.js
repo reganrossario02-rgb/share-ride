@@ -28,7 +28,7 @@ module.exports = (app, db) => {
 
   app.get("/api/myrides", auth, async (req, res) => {
     const r = await db.query(
-      `SELECT id, from_place AS "from", to_place AS "to", price, original_price AS original
+      `SELECT id, from_place AS "from", to_place AS "to", price, original_price AS original, seats, cancelled, to_char(ride_time, 'DD Mon, HH12:MI AM') AS time, ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
        FROM rides WHERE driver_id = $1 ORDER BY ride_time`, [req.session.user.id]);
     res.json(r.rows);
   });
@@ -43,17 +43,17 @@ module.exports = (app, db) => {
   app.post("/api/bookings", auth, async (req, res) => {
     const me = req.session.user.id, ride = Number(req.body.rideId);
     const r = await db.query(
-      `INSERT INTO bookings (ride_id, passenger_id, agreed_price)
-       SELECT id, $2, price FROM rides WHERE id = $1 AND seats > 0 AND driver_id <> $2 AND ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata')
+      `INSERT INTO bookings (ride_id, passenger_id, agreed_price, demands)
+       SELECT id, $2, LEAST(price, COALESCE($3::int, price)), $4 FROM rides WHERE id = $1 AND seats > 0 AND driver_id <> $2 AND ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata')
        AND NOT EXISTS (SELECT 1 FROM bookings WHERE ride_id = $1 AND passenger_id = $2 AND status <> 'cancelled')`,
-      [ride, me]);
+      [ride, me, Number.isInteger(req.body.offer) && req.body.offer > 0 ? req.body.offer : null, String(req.body.message || "").trim().slice(0, 250)]);
     r.rowCount ? res.json({ ok: true }) : res.status(400).json({ error: "Already requested or ride not available" });
   });
 
   app.get("/api/bookings", auth, async (req, res) => {
     const r = await db.query(
-      `SELECT b.id, b.status, b.agreed_price AS price, r.from_place, r.to_place, ${fmt},
-       p.name AS passenger, d.name AS driver, r.driver_id = $1 AS mine
+      `SELECT b.id, b.status, b.agreed_price AS price, b.demands, r.from_place, r.to_place, ${fmt},
+       p.name AS passenger, d.name AS driver, r.driver_id = $1 AS mine, r.ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
        FROM bookings b JOIN rides r ON r.id = b.ride_id
        JOIN users p ON p.id = b.passenger_id JOIN users d ON d.id = r.driver_id
        WHERE b.passenger_id = $1 OR r.driver_id = $1 ORDER BY b.id DESC`, [req.session.user.id]);

@@ -56,7 +56,7 @@ const act = async (id, a) => {
 };
 trip = i => {
   const x = trips[i];
-  sheet(`<h2 style="margin-top:0">${esc(x.from_place)} to ${esc(x.to_place)}</h2><small>${x.time} | ₹${x.price} | ${x.status}</small>` +
+  sheet(`<h2 style="margin-top:0">${esc(x.from_place)} to ${esc(x.to_place)}</h2><small>${x.time} | ₹${x.price} | ${x.status}</small>` + (x.demands ? `<small style="display:block">Rider needs: ${esc(x.demands)}</small>` : '') +
     (x.mine && x.status === 'waiting' ? btn('Accept request', `act(${x.id},'accept')`) : '') +
     (x.status !== 'cancelled' ? btn(x.mine && x.status === 'waiting' ? 'Reject request' : 'Cancel booking', `act(${x.id},'cancel')`) : '') + btn('Close', 'shut()'));
 };
