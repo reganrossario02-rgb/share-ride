@@ -28,3 +28,9 @@ html #app > nav .foot button::before {
 }
 html #app > nav .foot [data-go="me"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Cpath d='M4 7h16M4 17h16M9 4v6M15 14v6'/%3E%3C/svg%3E"); }
 html #app > nav .foot [data-out] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Cpath d='M10 4H5v16h5M15 8l4 4-4 4M19 12H9'/%3E%3C/svg%3E"); }
+
+/* sidebar-account: Account sits at the bottom; Settings and Log out are inside it */
+@media (min-width: 900px) {
+  html body:not(.guest) #app > nav .foot { display: none !important; }
+  html body:not(.guest) #app > nav > button:last-of-type { margin-top: auto !important; }
+}
