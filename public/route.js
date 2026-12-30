@@ -45,6 +45,7 @@
   }
 
   function card(done) {
+    if (document.querySelector('.geo')) return;
     const d = document.createElement('div');
     d.className = 'geo';
     d.innerHTML = '<div class="geobox" role="dialog" aria-modal="true"><h3>Turn on location?</h3>' +
