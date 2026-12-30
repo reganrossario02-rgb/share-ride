@@ -52,6 +52,13 @@ module.exports = (app) => {
     catch (e) { console.log("Maps:", e.message); res.status(503).json({ error: e.message }); }
   });
 
+  // used by nearby.js to find where a ride's pickup text is
+  app.locals.geocode = async (req, text) => {
+    const j = await call(req, "/places/v1/autocomplete", { input: text });
+    const g = (j.predictions || []).find((p) => p.geometry?.location)?.geometry.location;
+    return g ? { lat: g.lat, lon: g.lng } : null;
+  };
+
   route("/api/maps/search", async (req) => {
     const q = String(req.query.q || "").slice(0, 100).trim();
     if (!q) return [];
