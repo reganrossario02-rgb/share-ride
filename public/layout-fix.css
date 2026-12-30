@@ -1,0 +1,10 @@
+@media (min-width:900px){
+  html body #app>select{position:fixed!important;top:20px!important;right:128px!important;left:auto!important;bottom:auto!important;margin:0!important;width:auto!important;height:42px!important;z-index:6}
+  html body #mode{position:fixed!important;top:20px!important;right:76px!important;left:auto!important;bottom:auto!important;width:42px!important;height:42px!important;z-index:6}
+  html body .uhome .ua{position:fixed;top:20px;right:24px;z-index:6}
+  html body.guest #mode{right:176px!important}
+  html body.guest #app>select{right:228px!important}
+  html body .uhome .uh{margin:0;min-height:0}
+  html body .uhome .ub{display:none}
+  html body #m{padding-top:32px}
+}
