@@ -35,12 +35,15 @@
   const outerSame = el => { let e = el; while (e.parentElement && e.parentElement.textContent.trim() === el.textContent.trim() && e.parentElement.tagName !== 'BODY') e = e.parentElement; return e; };
 
   // the app's own back button and the green "Women only" filter chip are replaced by ours
-  const leaveTheirs = (box) => {
-    document.querySelectorAll('button,a,span,div').forEach(el => {
-      if (el.closest('.wc-page') || el.childElementCount > 2) return;
+  const leaveTheirs = () => {
+    document.querySelectorAll('body *').forEach(el => {
+      if (el.closest('.wc-hero, .wc-page') || el.childElementCount > 3) return;
       const t = el.textContent.trim();
-      if (/^[‹<←\s]*Back$/.test(t) && el.tagName === 'BUTTON') { origBack = origBack || el; hide(el); }
-      if (/^Women only\s*[×✕xX]?$/.test(t) && !el.closest('.wc-page')) hide(outerSame(el));
+      if (/^[^A-Za-z]*Back$/.test(t)) {
+        if (el.tagName === 'BUTTON' || el.tagName === 'A') origBack = origBack || el;
+        hide(el.closest('button,a') || el);
+      }
+      if (/^Women only\s*[\u00d7\u2715xX]?$/.test(t)) hide(outerSame(el));
     });
   };
   const hide = el => { if (el && el.style.display !== 'none') { el.dataset.wcHid = el.style.display || ''; el.style.display = 'none'; hidden.add(el); } };
@@ -56,7 +59,8 @@
   const paint = () => {
     const heads = headings('Women only');
     if (!heads.length && !document.querySelector('.wc-page')) { if (hidden.size) restore(); return; }
-    if (!heads.length) return;
+    if (!heads.length) { if (document.querySelector('.wc-page')) leaveTheirs(); return; }
+    leaveTheirs();
     for (const head of heads) {
       if (head.dataset.wc) continue;
       let box = head.parentElement;
@@ -64,7 +68,6 @@
       if (!box) continue;
       head.dataset.wc = '1';
       box.classList.add('wc-page');
-      leaveTheirs(box);
 
       const top = document.createElement('div');
       top.className = 'wc-top';
