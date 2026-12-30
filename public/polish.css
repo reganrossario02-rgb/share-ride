@@ -1,0 +1,30 @@
+/* Site-wide font and desktop alignment polish */
+html body, html body *, html body *::before, html body *::after {
+  font-family: 'Inter', 'Noto Sans Tamil', system-ui, sans-serif !important;
+}
+html body { -webkit-font-smoothing: antialiased; }
+html h1, html h2 { letter-spacing: -0.02em; font-weight: 700; }
+
+/* Home: one column, every block the same width */
+html .uhome .ug { font-size: 32px; font-weight: 700; }
+html .uhome .usearch, html .uhome .top, html .uhome .uq,
+html .uhome .ul, html .uhome .upromo { width: 100%; margin-left: 0; margin-right: 0; border-radius: 14px; }
+html .uhome .usearch { margin-bottom: 12px; }
+html .uhome .top { display: flex !important; max-width: none !important; gap: 4px !important; margin-bottom: 16px !important; }
+html .uhome .top button { flex: 1 1 0 !important; justify-content: center; align-content: center; }
+html .uhome .uq { gap: 12px; margin-top: 0; }
+html .uhome .uq button { padding: 16px 8px; background: var(--s); border: 1px solid var(--l); border-radius: 14px; }
+html .uhome .uq i { width: 44px; height: 44px; border-radius: 12px; }
+html .uhome .uh2 { margin: 0 0 10px; }
+@media (min-width: 900px) { html .uhome { padding-top: 48px; } }
+@media (max-width: 420px) { html .uhome .uq { gap: 8px; } html .uhome .uq button { padding: 12px 4px; font-size: 12px; } }
+
+/* Sidebar: Settings and Log out line up with the menu above */
+html #app > nav button { font-weight: 600; }
+html #app > nav .foot button { display: flex; align-items: center; justify-content: flex-start; gap: 14px; padding: 13px 14px; }
+html #app > nav .foot button::before {
+  content: ""; width: 22px; height: 22px; flex: none; background: currentColor;
+  -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+}
+html #app > nav .foot [data-go="me"] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Cpath d='M4 7h16M4 17h16M9 4v6M15 14v6'/%3E%3C/svg%3E"); }
+html #app > nav .foot [data-out] { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7'%3E%3Cpath d='M10 4H5v16h5M15 8l4 4-4 4M19 12H9'/%3E%3C/svg%3E"); }
