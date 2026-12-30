@@ -17,10 +17,8 @@ html body:has(.uhome) button[style*="top:8px"] { display: none !important; }
 
   /* language and theme for guests: a small row above the bottom menu */
   html body.guest #nbell { display: none !important; }
-  /* language and theme for guests live in Settings (the gear beside Log in) */
+  /* language and theme are hidden on the phone home screen for guests */
   html body.guest #app > select, html body.guest #mode { display: none !important; }
-  html body .uhome .sgear { width: 42px; height: 42px; border-radius: 50%; background: var(--s); border: 1px solid var(--l); display: grid; place-items: center; }
-  html body .uhome .sgear svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
   /* greeting on the left, the car drawn behind it on the right */
   html body .uhome .uhero { position: relative; min-height: 168px !important; margin: 0 0 6px !important; display: flex; flex-direction: column; justify-content: flex-end; }
@@ -33,9 +31,6 @@ html body:has(.uhome) button[style*="top:8px"] { display: none !important; }
   html body .uhome .uq { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px !important; }
   html body .uhome .uq button { min-width: 0; }
 }
-
-/* Laptop keeps its own Settings in the side menu */
-@media (min-width: 900px) { html body .uhome .sgear { display: none; } }
 
 /* Laptop: notification bell in the right corner, clear of the theme button */
 @media (min-width: 900px) {

@@ -29,18 +29,6 @@
 
   window.openSettings = open;
 
-  // guests on phone: a Settings button beside Log in, opening the same sheet
-  function gear() {
-    const ua = document.querySelector('.uhome .ua');
-    if (!ua || !document.body.classList.contains('guest') || ua.querySelector('.sgear')) return;
-    const b = document.createElement('button');
-    b.className = 'sgear';
-    b.setAttribute('aria-label', 'Settings');
-    b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 4v6M15 14v6"/></svg>';
-    b.onclick = open;
-    ua.prepend(b);
-  }
-
   function place() {
     const page = document.querySelector('#m .ap');
     if (tab !== 'me' || !page || page.querySelector('.aset')) return;
@@ -61,6 +49,4 @@
   const previous = go;
   go = async t => { await previous(t); place(); };
   place();
-  new MutationObserver(gear).observe(document.body, { childList: true, subtree: true });
-  gear();
 })();
