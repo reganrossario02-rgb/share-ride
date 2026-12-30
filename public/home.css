@@ -35,3 +35,27 @@ body.guest .ua .ulogin{display:grid}
 .upromo b{display:block;font-size:19px;line-height:1.25}
 .upromo small{color:#cfe3d6;margin-top:4px}
 .upromo button{background:#fff;color:var(--g);border-radius:99px;padding:12px 18px;font-weight:800;white-space:nowrap}
+
+/* Flat look: no outer boxes, content sits directly on the page background. Added at the end of home.css. */
+
+/* Home: search, car/bike switch, shortcuts, recent places, offer banner */
+html body .uhome .usearch,
+html body .uhome .top,
+html body .uhome .uq button,
+html body .uhome .ul,
+html body .uhome .upromo{background:transparent!important;border:0!important;box-shadow:none!important}
+html body .uhome .usearch{padding-left:0;padding-right:0}
+html body .uhome .top{padding:0}
+html body .uhome .ul{border-radius:0!important;overflow:visible}
+html body .uhome .ul button{padding-left:0;padding-right:0}
+html body .uhome .upromo{color:var(--ink);padding:20px 0}
+html body .uhome .upromo small{color:var(--d)}
+html body .uhome .upromo button{background:var(--g);color:var(--gt)}
+
+/* Other screens: list rows, ride results, account and post-ride cards */
+html body #m .row,
+html body #m .ride,
+html body #m .res .card,
+html body #m .acard,
+html body #m .pp-card{background:transparent!important;border:0!important;border-bottom:1px solid var(--l)!important;border-radius:0!important;box-shadow:none!important;padding-left:0;padding-right:0}
+html body #m .aseg{background:transparent!important;border:0!important;padding-left:0;padding-right:0}
