@@ -1,0 +1,22 @@
+/* ---- My custom changes: no top bar, move icons to sidebar bottom ---- */
+
+/* 1. Hide the top bar */
+body::before{display:none}
+
+/* 2. Move Login/Account, Notifications, Theme toggle and Language
+      into the bottom-left corner, above the sidebar footer */
+.hero .act,
+#mode,
+#app>select{
+  position:absolute!important;
+  top:auto!important;
+  right:auto!important;
+  left:14px!important;
+  z-index:6;
+}
+.hero .act{bottom:118px!important}
+#mode{bottom:70px!important}
+#app>select{bottom:70px!important;left:60px!important}
+
+/* 3. Remove the "Ride Together. Go Further." card */
+.promo2{display:none!important}
