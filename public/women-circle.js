@@ -12,7 +12,8 @@
 .wc-title{font-size:26px!important;font-weight:700!important;color:#3d1126!important;margin:14px 0 6px!important;letter-spacing:-.01em;text-align:center}
 .wc-tag{color:#8a5a6e;font-size:15px;margin:0 0 14px}
 .wc-rule{width:36px;height:3px;border-radius:3px;background:#d77a9b;margin:0 auto 22px}
-.wc-page .wc-btn{display:flex!important;align-items:center;justify-content:center;width:100%!important;height:52px;margin:0 0 12px!important;border-radius:999px!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important;box-sizing:border-box}
+.wc-actions{width:100%;max-width:420px;margin:0 auto 12px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;float:none!important;position:static!important}
+.wc-page .wc-btn{display:flex!important;align-items:center;justify-content:center;width:100%!important;max-width:none!important;min-width:0!important;float:none!important;position:static!important;left:auto!important;right:auto!important;height:52px;margin:0!important;border-radius:999px!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important;box-sizing:border-box}
 .wc-page .wc-solid{background:#b03d6c!important;color:#fff!important;border:0!important}
 .wc-page .wc-line{background:transparent!important;color:#b03d6c!important;border:1.5px solid #d99ab3!important}
 .wc-page .wc-btn:focus-visible{outline:2px solid #b03d6c;outline-offset:3px}
@@ -90,11 +91,14 @@
       const rule = document.createElement('div');
       rule.className = 'wc-rule';
       body.append(rule);
+      const actions = document.createElement('div');
+      actions.className = 'wc-actions';
+      body.append(actions);
       const buttons = [...box.querySelectorAll('button,a')];
       buttons.forEach(b => {
         const t = b.textContent.trim();
-        if (/^Book a ride/.test(t)) { b.classList.add('wc-btn', 'wc-solid'); body.append(b); }
-        if (/^Post a ride/.test(t)) { b.classList.add('wc-btn', 'wc-line'); body.append(b); }
+        if (/^Book a ride/.test(t)) { b.classList.add('wc-btn', 'wc-solid'); actions.append(b); }
+        if (/^Post a ride/.test(t)) { b.classList.add('wc-btn', 'wc-line'); actions.append(b); }
       });
       const note = document.createElement('p');
       note.className = 'wc-note';
