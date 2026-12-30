@@ -19,7 +19,7 @@
   function greet(u) {
     const n = first(u), h = document.querySelector('.uhome .ug'), p = document.querySelector('.uhome .ugs');
     if (!h || !p) return;
-    h.textContent = n ? 'Hi, ' + n : 'Where to today?';
+    h.textContent = 'Share Ride';
     p.textContent = n ? 'Where are you going today?' : 'Share a car or bike and split the cost.';
   }
 
