@@ -21,3 +21,12 @@
 .plan .fav{padding:14px}.plan .fav.on svg{fill:#ff5c7a;stroke:#ff5c7a}
 .plan .none{color:var(--d);padding:16px 4px;margin:0}
 .plan .find{position:sticky;bottom:8px;background:var(--y);color:#111}
+
+
+/* Travel date: third row, same box as pickup and drop */
+.plan .line.date{margin-bottom:0}
+.plan .line.to{margin-bottom:6px}
+.plan .line.date>i{color:var(--ink);border-radius:0}
+.plan .line.date>i::after{content:none!important}
+#sb .plan .line input{height:56px}
+.plan .route{margin-top:18px}

@@ -36,11 +36,11 @@
   where = () => {
     sheet(`<div class="plan">
       <header><button class="back" aria-label="Back">${svg('M19 12H5M11 6l-6 6 6 6')}</button><h2>Plan your ride</h2></header>
-      <label class="when">${clock}<input type="date" aria-label="Travel date"></label>
       <div class="route">
         <div class="line from"><i></i><input id="f" placeholder="Pickup location" autocomplete="off"><button class="plus" aria-label="Add stop">+</button></div>
         <div class="stops"></div>
         <div class="line to"><i>&darr;</i><input id="t" placeholder="Drop location" autocomplete="off"><span></span></div>
+        <div class="line date"><i>${clock}</i><input type="date" aria-label="Travel date"><span></span></div>
       </div>
       <button class="mapbtn">${pin} Map</button>
       <div class="mapbox" hidden><div class="map"></div><small></small></div>
