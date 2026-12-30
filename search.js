@@ -15,8 +15,9 @@ module.exports = (app, db) => {
            AND r.seats > 0 AND r.ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata') AND r.driver_id <> $4
            AND ($5::date IS NULL OR r.ride_time::date >= $5::date)
            AND ($6::date IS NULL OR r.ride_time::date <= $6::date)
+         AND r.category = $7
          ORDER BY r.ride_time LIMIT 50`,
-        [type, like(q.from), like(q.to), req.session.user?.id || 0, day(q.date), day(q.dateTo)]);
+        [type, like(q.from), like(q.to), req.session.user?.id || 0, day(q.date), day(q.dateTo), q.category || ""]);
       res.json(r.rows);
     } catch (e) {
       res.status(500).json({ error: "Search failed. Please try again." });

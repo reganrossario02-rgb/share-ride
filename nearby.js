@@ -22,8 +22,8 @@ module.exports = (app, db) => {
         `SELECT r.id, r.vehicle_type AS type, r.from_place AS "from", r.to_place AS "to", r.price, r.seats, u.name,
                 to_char(r.ride_time, 'DD Mon, HH12:MI AM') AS time
          FROM rides r JOIN users u ON u.id = r.driver_id
-         WHERE r.seats > 0 AND r.ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata') AND r.driver_id <> $1
-         ORDER BY r.ride_time LIMIT 200`, [req.session.user?.id || 0])).rows;
+         WHERE r.seats > 0 AND r.ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata') AND r.driver_id <> $1 AND r.category = $2
+         ORDER BY r.ride_time LIMIT 200`, [req.session.user?.id || 0, req.body.category || ""])).rows;
       const key = (r) => r.from.trim().toLowerCase();
       const spots = new Map((await db.query("SELECT place, lat, lon FROM place_spots WHERE place = ANY($1)", [rides.map(key)])).rows.map((s) => [s.place, s]));
       // look up new pickup places once, a few per request to protect the map quota

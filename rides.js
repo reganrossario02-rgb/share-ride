@@ -10,9 +10,9 @@ module.exports = (app, db) => {
         !Number.isInteger(cost) || cost < 1 || cost > 5000)
       return res.status(400).json({ error: "Fill all fields with a future date and time" });
     await db.query(
-      `INSERT INTO rides (driver_id, vehicle_type, from_place, to_place, ride_time, seats, price, original_price)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$7)`,
-      [req.session.user.id, type, from.trim(), to.trim(), time, count, cost]);
+      `INSERT INTO rides (driver_id, vehicle_type, from_place, to_place, ride_time, seats, price, original_price, category)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8)`,
+      [req.session.user.id, type, from.trim(), to.trim(), time, count, cost, req.body.category || ""]);
     res.json({ ok: true });
   });
 

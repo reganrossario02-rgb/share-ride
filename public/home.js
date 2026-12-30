@@ -9,9 +9,12 @@
     work: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
     bike: 'M6 18a3 3 0 100-6 3 3 0 000 6zM18 18a3 3 0 100-6 3 3 0 000 6zM6 15l3-6h5l4 6M10 9L8 7H6',
     cal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+    user: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6',
+    temple: 'M4 21h16M6 21v-8h12v8M8 13l4-10 4 10M11 21v-4h2v4',
+    plane: 'M3 13l18-8-6 16-3-6z',
     arrow: 'M9 6l6 6-6 6'
   };
-  const TILES = [['Outstation', 'route', 'car'], ['Daily rides', 'work', 'car'], ['Bike pool', 'bike', 'bike'], ['Festival trips', 'cal', 'car']];
+  const TILES = [['Women only', 'user', 'women'], ['Tourist trips', 'route', 'tourist'], ['Temple trips', 'temple', 'temple'], ['Airport & station', 'plane', 'airport']];
   const S = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
   const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
   const first = u => (u && u.name ? String(u.name).trim().split(/\s+/)[0] : '');
@@ -54,7 +57,7 @@
       ${rows.length ? `<h2 class="uh2">Recent places</h2><div class="ul">${list}</div>` : ''}
       <div class="upromo"><div><b>Driving somewhere?</b><small>Offer your empty seats and share the fuel cost.</small></div><button onclick="go('post')">Post a ride</button></div>
     </div>`;
-    m.querySelectorAll('.uq button').forEach(b => { b.onclick = () => { k = TILES[+b.dataset.t][2]; where(); }; });
+    m.querySelectorAll('.uq button').forEach(b => { b.onclick = () => openCat(TILES[+b.dataset.t][2]); });
     m.querySelectorAll('.ul button').forEach((b, i) => { b.onclick = () => openWith(rows[i].from, rows[i].to); });
     const v = m.querySelector('.uvideo');
     v.muted = true;
