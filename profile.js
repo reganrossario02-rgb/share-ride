@@ -13,7 +13,7 @@ module.exports = (app, db) => {
   // Phone number of the other person, only after the booking is accepted
   app.get("/api/bookings/:id/contact", auth, async (req, res) => {
     const r = await db.query(
-      `SELECT u.name, u.phone FROM bookings b JOIN rides r ON r.id = b.ride_id
+      `SELECT u.name FROM bookings b JOIN rides r ON r.id = b.ride_id
        JOIN users u ON u.id = CASE WHEN b.passenger_id = $2 THEN r.driver_id ELSE b.passenger_id END
        WHERE b.id = $1 AND b.status = 'accepted' AND (b.passenger_id = $2 OR r.driver_id = $2)`,
       [Number(req.params.id) || 0, req.session.user.id]);

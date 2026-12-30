@@ -43,6 +43,7 @@ app.post("/api/login", async (req, res) => {
 app.get("/api/me", (req, res) => res.json(req.session.user || null));
 app.post("/api/logout", (req, res) => { req.session = null; res.json({}); });
 
+require("./privacy")(app);
 require("./google")(app, db);
 require("./profile")(app, db);
 require("./search")(app, db);

@@ -51,5 +51,5 @@ trip = async (i) => {
   if (!c) return;
   $('sb').querySelector('.main')?.insertAdjacentHTML('beforebegin', c.phone
     ? `<a class="row" href="tel:${esc(c.phone)}"><div><b>Call ${esc(c.name)}</b><small>${esc(c.phone)}</small></div></a>`
-    : `<div class="row"><div><b>${esc(c.name)}</b><small>No phone number added</small></div></div>`);
+    : `<div class="row"><div><b>${esc(c.name)}</b><small>Contact stays private. Chat inside the app.</small></div></div>`);
 };

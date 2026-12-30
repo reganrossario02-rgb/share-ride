@@ -87,7 +87,7 @@
     function select() {
       panel.innerHTML = `<div class="top"><h3>Select your ${label(active)}</h3><button class="chip change">Change</button></div>
         <div class="card"><i class="${label(active)}"></i><div><b></b><small></small></div></div>
-        <input class="note" placeholder="House no. / landmark (optional)">
+        <input class="note" placeholder="Landmark, e.g. near bus stand (optional)">
         <small>Save location as</small><div class="chips"><button class="chip" data-s="Home">&#8962; Home</button><button class="chip" data-s="Work">&#9874; Work</button><button class="chip" data-s="">+ Add new</button></div>
         <button class="main ok"></button>`;
       const show = () => { panel.querySelector('.card b').textContent = draft.title; panel.querySelector('.card small').textContent = draft.sub; };
