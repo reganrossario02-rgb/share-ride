@@ -48,6 +48,7 @@ require("./google")(app, db);
 require("./profile")(app, db);
 require("./search")(app, db);
 require("./rides")(app, db);
+require("./rules")(app, db);
 require("./documents")(app, db);
 
 // Vercel imports the app; your PC or an Oracle server starts it here
