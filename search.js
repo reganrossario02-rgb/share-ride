@@ -12,7 +12,7 @@ module.exports = (app, db) => {
                 to_char(r.ride_time, 'DD Mon, HH12:MI AM') AS time
          FROM rides r JOIN users u ON u.id = r.driver_id
          WHERE r.vehicle_type = $1 AND r.from_place ILIKE $2 AND r.to_place ILIKE $3
-           AND r.seats > 0 AND r.ride_time > LOCALTIMESTAMP AND r.driver_id <> $4
+           AND r.seats > 0 AND r.ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata') AND r.driver_id <> $4
            AND ($5::date IS NULL OR r.ride_time::date >= $5::date)
            AND ($6::date IS NULL OR r.ride_time::date <= $6::date)
          ORDER BY r.ride_time LIMIT 50`,

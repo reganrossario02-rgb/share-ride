@@ -5,7 +5,7 @@ module.exports = (app, db) => {
   app.post("/api/rides", auth, async (req, res) => {
     const { type, from, to, time, seats, price } = req.body || {};
     const count = Number(seats), cost = Number(price);
-    if (!["car", "bike"].includes(type) || !from?.trim() || !to?.trim() || !(new Date(time) > new Date()) ||
+    if (!["car", "bike"].includes(type) || !from?.trim() || !to?.trim() || !(new Date(time + "+05:30") > new Date()) ||
         !Number.isInteger(count) || count < 1 || count > (type === "bike" ? 1 : 3) ||
         !Number.isInteger(cost) || cost < 1 || cost > 5000)
       return res.status(400).json({ error: "Fill all fields with a future date and time" });
@@ -21,7 +21,7 @@ module.exports = (app, db) => {
     const r = await db.query(
       `SELECT r.id, r.price, r.seats, u.name, ${fmt} FROM rides r JOIN users u ON u.id = r.driver_id
        WHERE r.vehicle_type = $1 AND lower(r.from_place) = lower($2) AND lower(r.to_place) = lower($3)
-       AND r.seats > 0 AND r.ride_time > LOCALTIMESTAMP AND r.driver_id <> $4 ORDER BY r.ride_time`,
+       AND r.seats > 0 AND r.ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata') AND r.driver_id <> $4 ORDER BY r.ride_time`,
       [q.type, String(q.from || "").trim(), String(q.to || "").trim(), req.session.user?.id || 0]);
     res.json(r.rows);
   });
@@ -44,7 +44,7 @@ module.exports = (app, db) => {
     const me = req.session.user.id, ride = Number(req.body.rideId);
     const r = await db.query(
       `INSERT INTO bookings (ride_id, passenger_id, agreed_price)
-       SELECT id, $2, price FROM rides WHERE id = $1 AND seats > 0 AND driver_id <> $2 AND ride_time > LOCALTIMESTAMP
+       SELECT id, $2, price FROM rides WHERE id = $1 AND seats > 0 AND driver_id <> $2 AND ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata')
        AND NOT EXISTS (SELECT 1 FROM bookings WHERE ride_id = $1 AND passenger_id = $2 AND status <> 'cancelled')`,
       [ride, me]);
     r.rowCount ? res.json({ ok: true }) : res.status(400).json({ error: "Already requested or ride not available" });
