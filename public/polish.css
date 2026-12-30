@@ -34,3 +34,9 @@ html #app > nav .foot [data-out] { --i: url("data:image/svg+xml,%3Csvg xmlns='ht
   html body:not(.guest) #app > nav .foot { display: none !important; }
   html body:not(.guest) #app > nav > button:last-of-type { margin-top: auto !important; }
 }
+
+/* sidebar-logout: Account, then Log out, at the bottom */
+@media (min-width: 900px) {
+  html body:not(.guest) #app > nav .foot { display: block !important; margin-top: 0 !important; padding-top: 0 !important; }
+  html body:not(.guest) #app > nav .foot [data-go="me"] { display: none !important; }
+}
