@@ -46,6 +46,7 @@ app.post("/api/logout", (req, res) => { req.session = null; res.json({}); });
 require("./maps")(app);
 require("./privacy")(app);
 require("./google")(app, db);
+require("./doc-gate")(app, db);
 require("./profile")(app, db);
 require("./search")(app, db);
 require("./notify")(app, db);
