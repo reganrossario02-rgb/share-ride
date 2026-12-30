@@ -22,8 +22,8 @@
   function greet(u) {
     const n = first(u), h = document.querySelector('.uhome .ug'), p = document.querySelector('.uhome .ugs');
     if (!h || !p) return;
-    h.textContent = 'Share Ride';
-    p.textContent = n ? 'Where are you going today?' : 'Share a car or bike and split the cost.';
+    if (n) { h.textContent = 'Hi, ' + n; p.textContent = 'Where are you going today?'; }
+    else { h.textContent = 'Travel together.'; p.textContent = 'Share a car or bike and split the cost.'; }
   }
 
   function openWith(from, to) {
