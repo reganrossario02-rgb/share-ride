@@ -1,0 +1,18 @@
+/* Phone: the top row and the "Where to?" bar stay at the top while scrolling down, and the search bar returns to its place when scrolling up. */
+@media (max-width: 899px) {
+  html body .uhome .uh {
+    position: sticky !important;
+    top: 0;
+    z-index: 5;
+    background: var(--bg);
+  }
+  html body .uhome .usearch {
+    position: sticky !important;
+    top: 68px;
+    z-index: 4;
+    background: var(--bg) !important;
+    box-shadow: 0 0 0 14px var(--bg);
+    margin-top: 0;
+    margin-bottom: 14px;
+  }
+}
