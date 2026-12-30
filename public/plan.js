@@ -22,6 +22,8 @@
   }));
   async function place(name) {
     if (!(name in found)) {
+      const ola = await fetch('/api/maps/search?q=' + encodeURIComponent(name)).then(r => r.ok ? r.json() : []).catch(() => []);
+      if (ola[0]) return (found[name] = [ola[0].lat, ola[0].lon]);
       await new Promise(r => setTimeout(r, 1100));
       const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=' + encodeURIComponent(name));
       if (!res.ok) throw new Error('search failed');

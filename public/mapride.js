@@ -23,7 +23,10 @@
     const sub = [...new Set([area, city, a.state, a.postcode].filter(x => x && x !== title))].join(', ');
     return { lat: +h.lat, lon: +h.lon, city, title, sub, name: [title, sub].filter(Boolean).join(', ') };
   };
-  const reverse = (lat, lon) => ask(`${OSM}reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat=${lat}&lon=${lon}`).then(point);
+  // Ola Maps first; the free services are the backup
+  const ola = async path => { const r = await fetch('/api/maps/' + path); if (!r.ok) throw new Error('ola'); return r.json(); };
+  const reverse = (lat, lon) => ola(`reverse?lat=${lat}&lon=${lon}`).catch(() => osmReverse(lat, lon));
+  const osmReverse = (lat, lon) => ask(`${OSM}reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=en&lat=${lat}&lon=${lon}`).then(point);
   const photon = async q => {
     const r = await fetch('https://photon.komoot.io/api/?limit=8&lang=en&lat=10.8&lon=78.5&q=' + encodeURIComponent(q));
     if (!r.ok) throw new Error('search service');
@@ -36,7 +39,8 @@
       return { lat: c[1], lon: c[0], city: city || title, title, sub, name: [title, sub].filter(Boolean).join(', ') };
     });
   };
-  const search = q => photon(q).catch(() => []).then(r => r.length ? r : search0(q));
+  const search = q => ola('search?q=' + encodeURIComponent(q)).catch(() => [])
+    .then(r => r.length ? r : photon(q).catch(() => []).then(x => x.length ? x : search0(q)));
   const search0 = q => ask(`${OSM}search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&accept-language=en&q=${encodeURIComponent(q)}`).then(a => a.map(point));
   const saved = () => { try { return JSON.parse(localStorage.getItem('places')) || {}; } catch { return {}; } };
   // listen to the GPS for a few seconds and keep the most accurate reading
