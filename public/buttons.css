@@ -1,0 +1,12 @@
+html body button.main:not(.later):not([style*="none"]),
+html body .upromo button,
+html body .usearch em,
+html body .chip.on,
+html body .res .bar button.on,
+html body .search .round,
+html body .act .signin,
+html body button.on:not(.fav):not(nav button) {
+  background: linear-gradient(135deg, #164632, #4f6e47) !important;
+  color: #fff !important;
+  border-color: transparent !important;
+}
