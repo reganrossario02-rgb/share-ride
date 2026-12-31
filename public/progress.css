@@ -21,5 +21,6 @@
   html body #app>main{padding-left:max(32px,calc((100% - 1040px)/2));padding-right:max(32px,calc((100% - 1040px)/2))}
   html body .ap{max-width:100%;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:start}
   html body .ap>.acard,html body .ap>.aseg,html body .ap>h3,html body .ap>.ap{grid-column:1/-1}
-  html body .bento{grid-template-columns:repeat(4,minmax(0,124px))!important;justify-content:center;gap:20px!important}
+  html body .uhome .uq{display:flex!important;flex-wrap:wrap;justify-content:flex-start!important;gap:18px!important}
+  html body .uhome .uq button{flex:0 0 auto!important;width:auto!important;min-width:108px}
 }
