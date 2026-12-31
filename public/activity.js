@@ -14,7 +14,16 @@
   @media(max-width:899px){
     #m .ac{padding-top:68px}
     #m .ac h1{position:fixed;top:env(safe-area-inset-top,0px);left:16px;height:60px;line-height:60px;margin:0;font-size:22px;z-index:5}
-    #m .ac-tabs{position:sticky;top:calc(68px + env(safe-area-inset-top,0px));z-index:3}}`;
+    #m .ac-tabs{position:sticky;top:calc(68px + env(safe-area-inset-top,0px));z-index:3}}
+  /* Flat design: no boxes, underlined tabs */
+  #m .ac{max-width:680px}
+  #m .ac>small.ac-empty{display:none!important}
+  #m .ac .ac-tabs{background:var(--bg);border:0;border-bottom:1px solid var(--l);border-radius:0;padding:0;gap:0}
+  #m .ac .ac-tabs button{border-radius:0;background:transparent;color:var(--d);border-bottom:3px solid transparent;text-align:center;justify-content:center}
+  #m .ac .ac-tabs button[aria-pressed="true"]{background:transparent;color:var(--ga);border-bottom-color:var(--g)}
+  #m .ac .ac-card{background:transparent;border:0;border-radius:0;padding:14px 0 10px;margin:0}
+  #m .ac .ac-acts{flex-wrap:wrap;border-bottom:1px solid var(--l);padding-bottom:16px;margin:0 0 6px}
+  #m .ac .ac-acts button{flex:none;background:var(--gs);border:0;border-radius:99px;padding:9px 18px;color:var(--ga)}`;
   document.head.append(css);
 
   const NAMES = { up: 'Upcoming', posted: 'Posted', old: 'History' };
