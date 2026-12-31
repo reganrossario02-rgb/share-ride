@@ -18,6 +18,8 @@ module.exports = (app, db) => {
     return at;
   };
 
+  app.locals.spotOf = async (req, text) => { await ready(); return spot(req, text); };
+
   let busy = false;
   app.locals.fillRideCoords = async (req, limit = 10) => {
     if (busy) return;

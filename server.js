@@ -20,6 +20,7 @@ app.get("/", (req, res) => res.redirect("/index.html"));
 
 require("./limits")(app, db);
 require("./geo")(app, db);
+require("./planner")(app, db);
 require("./pickup")(app, db);
 
 app.post("/api/signup", async (req, res) => {
