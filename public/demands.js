@@ -13,7 +13,7 @@
       send.disabled = true;
       const message = [...document.querySelectorAll('.dm:checked')].map(x => x.value).concat($('dmNote').value.trim() || []).join(', ');
       try {
-        await api('/api/bookings', { rideId: id, message, offer: Number($('dmOffer').value) || null });
+        await api('/api/bookings', { rideId: id, message, offer: Number($('dmOffer').value) || null, agreed: !!window.rulesAgreed });
         msg('Request sent', 'You will be notified when the driver replies.');
       } catch (e) { $('dmErr').textContent = e.message; send.disabled = false; }
     };

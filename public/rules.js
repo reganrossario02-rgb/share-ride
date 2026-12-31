@@ -33,6 +33,7 @@ pick = async (i) => {
   const ride = data[k][i], btn = $('sb').querySelector('.main');
   if (!ride || !btn) return;
   btn.disabled = true;
+  window.rulesAgreed = false;
   const r = await api(`/api/rides/${ride[5]}/rules`).catch(() => null);
   if (!btn.isConnected) return;
   if (!r) return btn.insertAdjacentHTML('beforebegin', '<small>Could not load the ride rules. Close and try again.</small>');
@@ -43,6 +44,7 @@ pick = async (i) => {
   btn.style.opacity = '.5';
   $('sb').querySelector('.agree').onchange = (e) => {
     btn.disabled = !e.target.checked;
+    window.rulesAgreed = e.target.checked;
     btn.style.opacity = e.target.checked ? '' : '.5';
   };
 };

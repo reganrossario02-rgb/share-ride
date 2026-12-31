@@ -18,6 +18,8 @@ app.use(session({
 app.use(express.static("public"));
 app.get("/", (req, res) => res.redirect("/index.html"));
 
+require("./limits")(app, db);
+
 app.post("/api/signup", async (req, res) => {
   const { name, phone, password } = req.body || {};
   if (!name?.trim() || !/^\d{10}$/.test(phone) || !password || password.length < 8)
@@ -45,6 +47,7 @@ app.post("/api/logout", (req, res) => { req.session = null; res.json({}); });
 
 require("./maps")(app);
 require("./privacy")(app);
+require("./pay")(app, db);
 require("./google")(app, db);
 require("./category")(app, db);
 require("./doc-gate")(app, db);

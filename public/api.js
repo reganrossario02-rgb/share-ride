@@ -43,7 +43,7 @@ pick = i => {
   sheet(`<h2 style="margin-top:0">${r[0]}</h2>${map()}<div class="row"><div><b>${esc(from)} to ${to}</b><small>${r[2]}, ${r[4]}</small></div><b>₹${r[3]}</b></div>` + btn('Request seat', `book(${r[5]})`));
 };
 book = async id => {
-  try { await api('/api/bookings', { rideId: id }); msg('Request sent', 'Check Activity for approval.'); }
+  try { await api('/api/bookings', { rideId: id, agreed: !!window.rulesAgreed }); msg('Request sent', 'Check Activity for approval.'); }
   catch (e) { msg('Not booked', esc(e.message)); }
 };
 
