@@ -37,7 +37,7 @@
   const acts = list => `<div class="ac-acts">${list.map(([act, id, text]) => `<button data-a="${act}" data-id="${id}">${text}</button>`).join('')}</div>`;
   const tripCard = (x, i) => booking(x, i) + acts(x.past || x.status === 'cancelled'
     ? [...(x.past && x.status === 'accepted' ? [['rate', i, 'Rate']] : []), ['again', i, x.mine ? 'Post again' : 'Book again']]
-    : [...(x.status === 'accepted' ? [['contact', i, 'Contact']] : []), ...(x.status === 'accepted' || x.status === 'waiting' ? [['chat', i, 'Chat']] : []), ['route', i, 'Route'], ['share', i, 'Share trip']]);
+    : [...(x.status === 'accepted' ? [['contact', i, 'Contact'], ['pickup', i, x.mine ? 'Start ride' : 'Pickup code']] : []), ...(x.status === 'accepted' || x.status === 'waiting' ? [['chat', i, 'Chat']] : []), ['route', i, 'Route'], ['share', i, 'Share trip']]);
   const ride = r => {
     const over = r.past || r.cancelled;
     return `<div class="ac-card"><b>${esc(r.from)} to ${esc(r.to)}</b>
@@ -126,6 +126,7 @@
         });
     }
     const x = books[id];
+    if (act === 'pickup') return pickupSheet(x);
     if (act === 'contact') return contactSheet(x.id);
     if (act === 'chat') return chatWith(x);
     if (act === 'rate') {
