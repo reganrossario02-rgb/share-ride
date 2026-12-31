@@ -32,7 +32,7 @@
       rides.forEach(r => {
         const b = document.createElement('button');
         b.className = 'row';
-        b.innerHTML = `<div><b>${esc(r.from)} to ${esc(r.to)}</b><small>${r.time}, ${r.type === 'bike' ? 'Bike' : 'Car'}, ${esc(r.name)}</small><small>${r.km < 1 ? 'Under 1' : Math.round(r.km)} km from you</small></div><b>₹${r.price}</b>`;
+        b.innerHTML = `<div><b>${esc(shortPlace(r.from))} &rarr; ${esc(shortPlace(r.to))}</b><small>${esc(whenText(r.time))}</small></div><b>₹${r.price}</b>`;
         b.onclick = () => open(r);
         box.append(b);
       });

@@ -6,8 +6,7 @@
   const LABEL = { direct: "Direct ride", partial: "Get to the pickup, then ride", linked: "Two rides linked together" };
   const step = (d, where) => d < 0.1 ? "" : "<small>" +
     (d <= 2 ? "Walk about " : d <= 10 ? "Take an auto or local bus about " : "Take a bus or taxi about ") + km(d) + " " + where + ".</small>";
-  const ride = (l, key) => '<button class="ride" data-pl="' + key + '">' + v(l.type) + "<div><b>" + esc(l.time) + "</b><small>" +
-    esc(l.from) + " to " + esc(l.to) + "</small><small>" + esc(l.name) + " | " + l.seats + " seat(s)</small></div>" +
+  const ride = (l, key) => '<button class="ride" data-pl="' + key + '">' + v(l.type) + "<div><b>" + esc(shortPlace(l.from)) + " &rarr; " + esc(shortPlace(l.to)) + "</b><small>" + esc(whenText(l.time)) + "</small></div>" +
     '<span class="price">&#8377;' + l.price + "</span></button>";
 
   const card = (o, i) => {
