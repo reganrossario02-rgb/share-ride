@@ -1,0 +1,7 @@
+/* Phone layout fixes */
+@media(max-width:899px){
+  html body .uhome .uq{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;overflow:visible!important;margin:10px 0 20px!important}
+  html body .uhome .uq button{min-width:0!important;width:100%!important;font-size:12px!important;line-height:1.25;white-space:normal;gap:6px}
+  html body .uhome .uq i{width:auto!important;height:auto!important}
+  html body .uhome .uq .ti{width:64px!important;max-width:100%;height:auto!important}
+}
