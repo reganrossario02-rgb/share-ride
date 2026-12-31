@@ -63,6 +63,7 @@ require("./verify")(app, db);
 require("./rules")(app, db);
 require("./account")(app, db);
 require("./documents")(app, db);
+require("./admin-docs")(app, db);
 require("./report")(app, db);
 
 // Vercel imports the app; your PC or an Oracle server starts it here
