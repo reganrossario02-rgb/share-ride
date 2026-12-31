@@ -1,0 +1,6 @@
+/* Splash: on top of the bar and bell, same look as the app */
+html body #sp{position:fixed!important;inset:0!important;z-index:1000!important;background:var(--bg)!important;color:#17402e!important}
+html body #sp h1{color:#17402e!important}
+html body #sp small,html body #sp p{color:var(--d)!important}
+html body #sp .mk{filter:drop-shadow(0 10px 24px #3f946833)!important}
+html body #sp i{background:linear-gradient(90deg,#3f9468,#17402e)!important}
