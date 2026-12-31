@@ -1,8 +1,8 @@
-/* Phone: dark floating pill bottom bar */
+/* Phone: compact floating bottom bar, same colour as the page */
 @media(max-width:899px){
-  html body #app>nav{position:fixed!important;left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;top:auto!important;z-index:30!important;display:flex!important;justify-content:space-around;align-items:center;gap:4px;padding:8px!important;background:#1a1d1f!important;border:0!important;border-radius:999px!important;box-shadow:0 8px 24px #0006}
-  html body #app>nav button{flex:1;display:flex!important;flex-direction:column;align-items:center;gap:2px;padding:8px 4px!important;border-radius:999px!important;background:none!important;color:#cfd4d8!important;font-size:11px!important;border:0!important}
-  html body #app>nav button svg{stroke:currentColor}
-  html body #app>nav button.on{background:#2b3034!important;color:#fff!important}
-  html body #m{padding-bottom:110px!important}
+  html body #app>nav{position:fixed!important;box-sizing:border-box!important;left:14px!important;right:14px!important;width:auto!important;max-width:420px;margin:0 auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;top:auto!important;z-index:30!important;display:flex!important;justify-content:space-around;align-items:center;gap:2px;padding:4px!important;background:var(--bg)!important;border:1px solid var(--l)!important;border-radius:999px!important;box-shadow:0 4px 14px #1a2e2214}
+  html body #app>nav button{flex:1;min-width:0;display:flex!important;flex-direction:column;align-items:center;gap:1px;padding:5px 2px!important;border-radius:999px!important;background:none!important;color:var(--d)!important;font-size:10px!important;font-weight:600;border:0!important}
+  html body #app>nav button svg{width:20px!important;height:20px!important;stroke:currentColor}
+  html body #app>nav button.on{background:var(--gs)!important;color:var(--ga)!important}
+  html body #m{padding-bottom:84px!important}
 }
