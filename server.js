@@ -59,6 +59,7 @@ require("./demands")(app, db);
 require("./notify")(app, db);
 require("./ridecancel")(app, db);
 require("./rides")(app, db);
+require("./share")(app, db);
 require("./verify")(app, db);
 require("./rules")(app, db);
 require("./account")(app, db);

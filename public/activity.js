@@ -116,7 +116,7 @@
     if (act === 'price') { const r = mine.find(v => v.id === id); return editPrice(r.id, r.price, r.original || r.price); }
     if (act === 'shareride' || act === 'repost' || act === 'drop') {
       const r = mine.find(v => v.id === id);
-      if (act === 'shareride') return share(`I am driving ${r.from} to ${r.to} on ${r.time}, ₹${r.price} per seat. Book on Share Ride: ${location.origin}`);
+      if (act === 'shareride') return share(`I am driving ${r.from} to ${r.to} on ${r.time}, ₹${r.price} per seat. Book on Share Ride: ${location.origin}/index.html?ride=${r.id}`);
       if (act === 'repost') return postAgain(r.from, r.to);
       return sheet(`<h2 style="margin-top:0">Cancel this ride?</h2><small>Riders who requested it will be told.</small>
         <button class="main" id="acYes">Yes, cancel ride</button><button class="main" onclick="shut()">Keep ride</button>`),
