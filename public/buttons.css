@@ -10,3 +10,9 @@ html body button.on:not(.fav):not(nav button) {
   color: #fff !important;
   border-color: transparent !important;
 }
+html:root, html:root[data-mode="dark"] {
+  --bg:#000000; --s:#121212; --l:#2a2a2a; --ink:#ffffff; --d:#a0a0a0; --gs:#1e1e1e;
+}
+html:root[data-mode="light"] {
+  --bg:#ffffff; --s:#f6f6f6; --l:#e4e4e4; --ink:#111111; --d:#666666; --gs:#ededed;
+}
