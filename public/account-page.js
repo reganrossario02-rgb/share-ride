@@ -1,4 +1,4 @@
-/* Organised Account page: profile card, role switch and grouped sections */
+/* Organised Account page: one page with profile card and grouped sections */
 (() => {
   const P = {
     car: 'M4 16v-4l2-5h12l2 5v4H4zM7 16v3M17 16v3M4 12h16',
@@ -17,9 +17,7 @@
   .ai svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .acard{display:flex;align-items:center;gap:14px;padding:18px;border-radius:18px;background:var(--s);border:1px solid var(--l)}
   .acard .av{width:56px;height:56px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800}
-  .acard>div{flex:1}.acard b{display:block;font-size:20px}.acard small{display:block;color:var(--d)}
-  .aseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:14px;background:var(--s);border:1px solid var(--l)}
-  .aseg button{padding:12px;border-radius:10px;font-weight:700}.aseg button.on{background:var(--g);color:#fff}`;
+  .acard>div{flex:1}.acard b{display:block;font-size:20px}.acard small{display:block;color:var(--d)}`;
   document.head.append(css);
 
   const role = () => { try { return localStorage.getItem('role') || 'ride'; } catch { return 'ride'; } };
@@ -61,19 +59,17 @@
     if (h1) h1.textContent = 'Account';
     const add = html => { wrap.insertAdjacentHTML('beforeend', html); return wrap.lastElementChild; };
     const who = add('<div class="acard">Loading...</div>');
-    const seg = add('<div class="aseg"><button data-r="ride">Get rides</button><button data-r="offer">Post rides</button></div>');
     const title = add('<h3></h3>');
     const driving = add('<div class="ap"></div>');
     groups.drive.forEach(r => driving.append(r));
     const join = add(`<button class="row">${icon('car')}<div><b>Start posting rides</b><small>Add your vehicle and documents</small></div>&rsaquo;</button>`);
+    let hasCar = false;
     const show = () => {
-      const offer = role() === 'offer';
-      seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.r === role()));
-      title.textContent = offer ? 'Driving' : 'Want to drive?';
-      driving.style.display = offer ? '' : 'none';
-      join.style.display = offer ? 'none' : '';
+      const driver = hasCar || role() === 'offer';
+      title.textContent = driver ? 'Driving' : 'Want to drive?';
+      driving.style.display = driver ? '' : 'none';
+      join.style.display = driver ? 'none' : '';
     };
-    seg.querySelectorAll('button').forEach(b => { b.onclick = () => { setRole(b.dataset.r); show(); }; });
     join.onclick = () => { setRole('offer'); show(); };
     [['safety', 'Safety'], ['more', 'More']].forEach(([g, name]) => {
       if (!groups[g].length) return;
@@ -82,6 +78,7 @@
     });
     groups.out.forEach(r => wrap.append(r));
     show();
+    api('/api/profile').then(p => { hasCar = !!(p.vehicles && p.vehicles.length); show(); }).catch(() => {});
     card(who);
   }
 
