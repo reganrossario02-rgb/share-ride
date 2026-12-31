@@ -1,0 +1,25 @@
+/* Document progress card */
+.dp{grid-column:1/-1;padding:16px;border-radius:16px;background:var(--s);border:1px solid var(--l);display:grid;gap:10px}
+.dp-top{display:flex;justify-content:space-between;align-items:baseline}
+.dp-top b{font-size:16px}.dp-pct{font-size:22px;font-weight:800;color:var(--ga)}
+.dp-bar{height:10px;border-radius:99px;background:var(--l);overflow:hidden}
+.dp-bar i{display:block;height:100%;border-radius:99px;background:var(--g);transition:width .4s}
+.dp small{color:var(--d)}
+.dp-list{display:grid;gap:6px;margin:4px 0 0;padding:0;list-style:none}
+.dp-list li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--l);font-size:14px}
+.dp-list li b{flex:1}
+.dp-list li.todo{cursor:pointer}
+.dp-list .t{color:var(--d);font-size:13px}
+.dp-dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none;background:var(--l);color:var(--d)}
+.dp-list .done .dp-dot{background:var(--g);color:#fff}
+.dp-list .wait .dp-dot{background:var(--gs);color:var(--ga)}
+.dp-list .bad .dp-dot{background:#c0392b;color:#fff}
+.dp-list .bad .t{color:#c0392b}
+
+/* Laptop layout: wider centred content, two columns on Account, tighter tiles */
+@media(min-width:900px){
+  html body #app>main{padding-left:max(32px,calc((100% - 1040px)/2));padding-right:max(32px,calc((100% - 1040px)/2))}
+  html body .ap{max-width:100%;grid-template-columns:1fr 1fr;gap:12px 24px;align-items:start}
+  html body .ap>.acard,html body .ap>.aseg,html body .ap>h3,html body .ap>.ap{grid-column:1/-1}
+  html body .bento{grid-template-columns:repeat(4,minmax(0,124px))!important;justify-content:center;gap:20px!important}
+}
