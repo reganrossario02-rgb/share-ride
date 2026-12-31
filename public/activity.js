@@ -28,7 +28,7 @@
   const acts = list => `<div class="ac-acts">${list.map(([act, id, text]) => `<button data-a="${act}" data-id="${id}">${text}</button>`).join('')}</div>`;
   const tripCard = (x, i) => booking(x, i) + acts(x.past || x.status === 'cancelled'
     ? [...(x.past && x.status === 'accepted' ? [['rate', i, 'Rate']] : []), ['again', i, x.mine ? 'Post again' : 'Book again']]
-    : [...(x.status === 'accepted' ? [['chat', i, 'Chat']] : []), ['route', i, 'Route'], ['share', i, 'Share trip']]);
+    : [...(x.status === 'accepted' || x.status === 'waiting' ? [['chat', i, 'Chat']] : []), ['route', i, 'Route'], ['share', i, 'Share trip']]);
   const ride = r => {
     const over = r.past || r.cancelled;
     return `<div class="ac-card"><b>${esc(r.from)} to ${esc(r.to)}</b>
@@ -53,13 +53,37 @@
   }
 
   function chatWith(x) {
-    sheet(`<h2 style="margin-top:0">${esc(x.mine ? x.passenger : x.driver)}</h2><div id="chLog" style="max-height:45vh;overflow:auto"></div>
+    sheet(`<h2 style="margin-top:0">${esc(x.mine ? x.passenger : x.driver)}</h2><div id="chDeal" class="ac-card"></div><div id="chLog" style="max-height:30vh;overflow:auto"></div>
+      <div class="ac-acts">${['Where is the pickup?', 'What time exactly?', 'I have one bag'].map(q => `<button data-q="${q}">${q}</button>`).join('')}</div>
+      <small>Keep talks and payment in Share Ride. Numbers are blocked.</small>
       <input id="chText" maxlength="300" placeholder="Message"><small id="chErr" role="alert"></small>
       <button class="main" id="chSend">Send</button><button class="main" onclick="shut()">Close</button>`);
     const log = document.getElementById('chLog'), input = document.getElementById('chText');
-    let seen = '';
+    let seen = '', card = '';
+    const fail = e => { document.getElementById('chErr').textContent = e.message; };
+    const deal = async () => {
+      const d = await api(`/api/bookings/${x.id}/deal`), now = JSON.stringify(d);
+      if (now === card) return; // keeps a half-typed counter price
+      card = now;
+      const box = document.getElementById('chDeal'), open = d.status === 'waiting';
+      box.innerHTML = `<small>Listed ₹${d.listed}</small><b>${open ? 'Offer' : 'Agreed'} ₹${d.offer}</b>`
+        + (open && d.counter ? `<small>Driver's counter: ₹${d.counter}</small>` : '')
+        + (!open ? '' : `<input id="chPrice" type="number" min="1" max="${d.listed}" placeholder="Your price">
+          <div class="ac-acts">${d.driver ? `<button data-d="accept">Accept ₹${d.offer}</button>` : d.counter ? '<button data-d="agree">Agree to counter</button>' : ''}
+          <button data-d="counter">${d.driver ? 'Counter' : 'New offer'}</button><button data-d="cancel">${d.driver ? 'Decline' : 'Withdraw'}</button></div>`);
+      box.querySelectorAll('[data-d]').forEach(b => { b.onclick = async () => {
+        const a = b.dataset.d;
+        try {
+          if (a === 'accept' || a === 'cancel') await api(`/api/bookings/${x.id}/${a}`, {});
+          else await api(`/api/bookings/${x.id}/price`, { price: a === 'agree' ? d.counter : Number(document.getElementById('chPrice').value) });
+          document.getElementById('chErr').textContent = '';
+          if (a === 'cancel') { shut(); go('trips'); } else deal();
+        } catch (e) { fail(e); }
+      }; });
+    };
     const load = async () => {
       try {
+        await deal();
         const list = await api(`/api/bookings/${x.id}/chat`), now = JSON.stringify(list);
         if (now === seen) return;
         seen = now;
@@ -73,6 +97,7 @@
       try { await api(`/api/bookings/${x.id}/chat`, { message }); input.value = ''; document.getElementById('chErr').textContent = ''; load(); }
       catch (e) { document.getElementById('chErr').textContent = e.message; }
     };
+    document.querySelectorAll('[data-q]').forEach(b => { b.onclick = () => { input.value = b.dataset.q; document.getElementById('chSend').click(); }; });
     load();
     // Stops by itself once the chat is closed
     const timer = setInterval(() => { if (!log.isConnected || !log.offsetParent) clearInterval(timer); else load(); }, 5000);
@@ -155,3 +180,6 @@
     if (tab === 'trips' && me && !box.querySelector(':scope > .ac')) draw();
   }).observe(box, { childList: true });
 })();
+
+// round buttons inside the chat sheet
+document.head.insertAdjacentHTML('beforeend', '<style>#chDeal .ac-acts button,[data-q]{border:1px solid var(--l);border-radius:999px;padding:8px 14px;background:transparent;color:inherit;font:inherit}</style>');
