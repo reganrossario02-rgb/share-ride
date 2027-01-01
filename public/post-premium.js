@@ -129,3 +129,59 @@
   new MutationObserver(tidy).observe(document.getElementById('m'), { childList: true, subtree: true });
   tidy();
 })();
+/* type-date-time */
+(() => {
+  const two = n => String(n).padStart(2, '0');
+  const readDate = text => {
+    const p = text.trim().match(/^(\d{1,2})[\/\-. ](\d{1,2})(?:[\/\-. ](\d{4}))?$/);
+    if (!p) return '';
+    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let d = new Date(+(p[3] || now.getFullYear()), p[2] - 1, +p[1]);
+    if (!p[3] && d < today) d.setFullYear(d.getFullYear() + 1);
+    if (d.getMonth() !== p[2] - 1 || d < today) return '';
+    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+  };
+  const readTime = text => {
+    const p = text.trim().toLowerCase().replace(/\./g, '').match(/^(\d{1,2})(?:[: ]?(\d{2}))?\s*(am|pm)?$/);
+    if (!p) return '';
+    let h = +p[1];
+    const m = +(p[2] || 0);
+    if (m > 59 || (p[3] ? h < 1 || h > 12 : h > 23)) return '';
+    if (p[3]) h = h % 12 + (p[3] === 'pm' ? 12 : 0);
+    return two(h) + ':' + two(m);
+  };
+  const showDate = v => v.split('-').reverse().join('/');
+  const showTime = v => { if (!v) return ''; const [h, m] = v.split(':'); return (h % 12 || 12) + ':' + m + (h < 12 ? ' AM' : ' PM'); };
+
+  function typed(native, hint, read, show) {
+    const box = document.createElement('div'), text = document.createElement('input'), icon = document.createElement('span'), err = document.createElement('small');
+    box.className = 'pp-type';
+    icon.className = 'pp-pick';
+    text.className = 'pp-split'; text.type = 'text'; text.placeholder = hint; text.autocomplete = 'off';
+    text.setAttribute('aria-label', hint);
+    icon.innerHTML = native.type === 'date' ? '&#128197;&#65038;' : '&#128339;&#65038;';
+    err.setAttribute('role', 'alert');
+    native.before(box);
+    icon.append(native);
+    box.append(text, icon, err);
+    const sync = () => { if (native.value) { text.value = show(native.value); err.textContent = ''; } };
+    const apply = () => { native.value = read(text.value); err.textContent = !text.value || native.value ? '' : 'Please type it like ' + hint; };
+    text.addEventListener('input', apply);
+    text.addEventListener('blur', sync);
+    native.addEventListener('change', sync);
+    native.addEventListener('click', () => { try { native.showPicker(); } catch {} });
+    return sync;
+  }
+
+  const tidy = () => {
+    const w = document.querySelector('#m .pp-wrap[data-rich]');
+    if (!w || w.dataset.typed) return;
+    w.dataset.typed = 1;
+    const day = w.querySelector('input[type=date]'), clock = w.querySelector('input[type=time]');
+    const syncDay = typed(day, 'DD/MM/YYYY', readDate, showDate);
+    typed(clock, '6:30 PM', readTime, showTime);
+    day.closest('.pp-card').addEventListener('click', e => { if (e.target.closest('.pp-row button')) syncDay(); });
+  };
+  new MutationObserver(tidy).observe(document.getElementById('m'), { childList: true, subtree: true });
+  tidy();
+})();
