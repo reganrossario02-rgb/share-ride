@@ -1,5 +1,6 @@
-// "Women's Circle" page. Applies only where a heading reads "Women only".
+// "Women's Circle" page. Disabled: now uses the same plain layout as other category pages.
 (() => {
+  return;
   const css = `
 .wc-page{background:#fff5f8!important;color:#3d1126!important;border-radius:28px;overflow:hidden;padding:0 0 30px!important;position:relative;box-sizing:border-box;box-shadow:0 12px 40px rgba(176,61,108,.12)}
 .wc-hero{position:relative;height:210px;background:linear-gradient(135deg,#6e1b44 0%,#b8457a 45%,#e88ab0 85%,#ffd3e0 100%);overflow:hidden}
