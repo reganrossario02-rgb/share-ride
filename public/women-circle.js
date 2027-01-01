@@ -19,6 +19,7 @@
 .wc-page .wc-btn:focus-visible{outline:2px solid #b03d6c;outline-offset:3px}
 .wc-note{color:#8a5a6e;font-size:12px;margin-top:6px}
 body:has(.wc-page) .uhome .ua{display:none !important}
+body:has(.wc-page) #nbell{display:none !important}
 `;
   const style = document.createElement('style');
   style.textContent = css;
