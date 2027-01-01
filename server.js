@@ -18,11 +18,6 @@ app.use(session({
 app.use(express.static("public"));
 app.get("/", (req, res) => res.redirect("/index.html"));
 
-require("./limits")(app, db);
-require("./geo")(app, db);
-require("./planner")(app, db);
-require("./pickup")(app, db);
-
 app.post("/api/signup", async (req, res) => {
   const { name, phone, password } = req.body || {};
   if (!name?.trim() || !/^\d{10}$/.test(phone) || !password || password.length < 8)
@@ -33,6 +28,7 @@ app.post("/api/signup", async (req, res) => {
     [name.trim(), phone, hash]);
   if (!r.rows[0]) return res.status(400).json({ error: "Phone already registered" });
   req.session.user = r.rows[0];
+  db.query("UPDATE users SET last_login = NOW() WHERE id = $1", [r.rows[0].id]).catch(() => {});
   res.json(req.session.user);
 });
 
@@ -42,6 +38,7 @@ app.post("/api/login", async (req, res) => {
   if (!user?.password_hash || !(await bcrypt.compare(String(password), user.password_hash)))
     return res.status(401).json({ error: "Wrong phone or password" });
   req.session.user = { id: user.id, name: user.name };
+  db.query("UPDATE users SET last_login = NOW() WHERE id = $1", [user.id]).catch(() => {});
   res.json(req.session.user);
 });
 
@@ -50,26 +47,19 @@ app.post("/api/logout", (req, res) => { req.session = null; res.json({}); });
 
 require("./maps")(app);
 require("./privacy")(app);
-require("./safety-plus")(app, db);
-require("./pay")(app, db);
 require("./google")(app, db);
 require("./category")(app, db);
 require("./doc-gate")(app, db);
 require("./nearby")(app, db);
 require("./profile")(app, db);
 require("./search")(app, db);
-require("./chat")(app, db);
-require("./demands")(app, db);
 require("./notify")(app, db);
-require("./ridecancel")(app, db);
 require("./rides")(app, db);
-require("./share")(app, db);
 require("./verify")(app, db);
 require("./rules")(app, db);
 require("./account")(app, db);
 require("./documents")(app, db);
-require("./admin-docs")(app, db);
-require("./report")(app, db);
+require("./admin")(app, db);
 
 // Vercel imports the app; your PC or an Oracle server starts it here
 if (!process.env.VERCEL && !globalThis.CF_DB) {
