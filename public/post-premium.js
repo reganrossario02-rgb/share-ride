@@ -185,3 +185,27 @@
   new MutationObserver(tidy).observe(document.getElementById('m'), { childList: true, subtree: true });
   tidy();
 })();
+/* green-header */
+(() => {
+  const tidy = () => {
+    const w = document.querySelector('#m .pp-wrap[data-rich]');
+    if (!w || w.querySelector('.pp-head')) return;
+    const title = w.querySelector('h1'), sub = w.querySelector('.pp-sub');
+    if (!title || !sub) return;
+    const head = document.createElement('header'), back = document.createElement('button');
+    head.className = 'pp-head';
+    back.type = 'button';
+    back.innerHTML = '&larr;';
+    back.setAttribute('aria-label', 'Back to Home');
+    back.onclick = () => go('home');
+    title.textContent = 'Driving somewhere?';
+    sub.textContent = 'Offer your empty seats and share the fuel cost.';
+    head.append(back, title, sub);
+    const sheet = document.createElement('div');
+    sheet.className = 'pp-sheet';
+    sheet.append(...w.childNodes);
+    w.append(head, sheet);
+  };
+  new MutationObserver(tidy).observe(document.getElementById('m'), { childList: true, subtree: true });
+  tidy();
+})();
