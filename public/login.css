@@ -1,41 +1,33 @@
-#sh.auth{z-index:6;align-items:center;justify-content:center;padding:14px;background:#000b;color-scheme:dark;--ink:#fff;--d:#9a9aa1;--l:#302f35}
-#sh.auth::before{content:"";position:absolute;inset:0;background:url(sunset.jpg) center/cover;opacity:0;transition:opacity .8s}
-#sh.auth.done::before{opacity:1}
-#sh.auth>div{position:relative;max-width:440px;max-height:100%;overflow:auto;background:#19181b;color:#fff;border:1px solid var(--l);border-radius:22px;padding:14px 18px;animation:ar-in .35s ease-out}
-@keyframes ar-in{from{opacity:0;transform:scale(.96)}}
-#sh.auth #sb>div{min-height:0!important;text-align:center}
-.ar-top{position:relative;font-size:17px;padding:4px 0}
-.ar-top button{position:absolute;right:0;top:0;font-size:26px;line-height:1;color:#ddd}
-.ar-car{border-bottom:2px solid var(--l);margin:6px 0 16px}
-.ar-car img{display:block;width:100%;max-width:400px;margin:auto}
-.ar-sub{color:var(--d)}
-#sh.auth h1{font-size:clamp(17px,4.9vw,22px);margin:6px 0 16px}
-#sh.auth #sb input:not([type=checkbox]){background:#1d1c20;color:#fff;border:1px solid var(--l);border-radius:16px}
-#sh.auth #sb input:focus{border-color:#aaa;outline:0}
-.ar-phone{display:flex;align-items:center;gap:8px;background:#1d1c20;border:1px solid var(--l);border-radius:16px;padding-left:14px;margin-bottom:8px}
-.ar-phone:focus-within{border-color:#aaa}
-.ar-phone svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7}
-.ar-phone span{font-weight:700;padding-right:10px;border-right:1px solid var(--l)}
-#sh.auth #sb .ar-phone input{border:0;margin:0;background:none;padding-left:4px;min-width:0}
-#sh.auth label{display:block;text-align:left;margin:4px 0}
-#sh.auth #sb .main#ar-go{position:relative;background:#fff;color:#111}
-#ar-go i{position:absolute;right:12px;top:50%;width:30px;height:30px;margin-top:-15px;border-radius:50%;display:none}
+/* Login, as in the design video: light sage background, photo card, light sheet */
+html body #sh.auth{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:linear-gradient(180deg,#efe9df 0%,#e7ece6 55%,#dfe8e1 100%);color-scheme:light;--ink:#13221a;--muted:#6b7c71;--line:#dce6df;--field:#f4f8f5;--brand:#1f4d33;z-index:6}
+html body #sh.auth::before{display:none}
+html body #sh.auth>.ar-photo{width:min(92vw,420px);aspect-ratio:1000/560;border-radius:22px;overflow:hidden;box-shadow:0 16px 36px #21412f22;background:none;border:0;padding:0;margin:0;animation:none;max-height:none}
+.ar-photo img{display:block;width:100%;height:100%;object-fit:cover}
+html body #sh.auth #sb{position:relative;width:min(92vw,420px);max-height:calc(100% - 8px);overflow:auto;background:#fff;color:var(--ink);border:1px solid #e4ebe6;border-radius:26px;padding:20px 20px 18px;box-shadow:0 18px 40px #21412f1f;animation:ar-in .35s ease-out;box-sizing:border-box}
+@keyframes ar-in{from{opacity:0;transform:translateY(8px)}}
+html body #sh.auth #sb>div{min-height:0!important;text-align:center;padding:0}
+.ar-top{font-size:16px;text-align:center;padding:2px 0 2px}
+.ar-top b{font-weight:700}
+.ar-sub{color:var(--muted);font-size:13px;margin:8px 0 2px;text-align:center}
+html body #sh.auth h1{font-size:clamp(15px,4.3vw,17px);font-weight:800;margin:4px 0 16px;letter-spacing:-.01em;color:var(--ink);text-align:center}
+.ar-phone,.ar-pw{position:relative;display:flex;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:16px;height:52px;margin:0 0 10px;box-sizing:border-box}
+.ar-phone:focus-within,.ar-pw:focus-within{border-color:#9db5a6;background:#fff}
+.ar-phone{padding-left:14px;gap:8px}
+.ar-phone svg{width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:1.8}
+.ar-phone span{font-weight:700;color:var(--ink);padding-right:10px;border-right:1px solid var(--line)}
+html body #sh.auth #sb input:not([type=checkbox]){background:transparent;color:var(--ink);border:0;outline:0;height:50px;margin:0;padding:0 12px;font-size:16px;width:100%;box-sizing:border-box}
+.ar-phone input{padding-left:4px!important}
+.ar-pw input{padding-right:44px!important}
+.ar-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.ar-eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+html body #sh.auth #sb .main#ar-go{position:relative;height:52px;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:16px;border:0;margin:6px 0 16px;box-shadow:none}
+#ar-go i{position:absolute;right:16px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;display:none}
 #ar-go.busy span{visibility:hidden}
-#ar-go.busy i{display:block;right:calc(50% - 12px);width:24px;height:24px;margin-top:-12px;border:3px solid #bbb;border-top-color:#111;animation:ar-spin .7s linear infinite}
+#ar-go.busy i{display:block;right:calc(50% - 13px);border:3px solid #9fbbaa;border-top-color:#fff;animation:ar-spin .7s linear infinite}
 @keyframes ar-spin{to{transform:rotate(360deg)}}
-#ar-go.ok i{display:grid;place-items:center;background:#1fa45b;color:#fff;font-style:normal}
-#ar-go.ok i::after{content:"✓"}
-#sh.auth .or{display:flex;align-items:center;gap:12px;color:var(--d)}
-#sh.auth .or::before,#sh.auth .or::after{content:"";flex:1;border-top:1px solid var(--l)}
-#sh.auth .ar-link{display:block;margin:14px auto 6px;text-decoration:underline;font-weight:600;color:#fff}
-.ar-note{color:var(--d);font-size:12px}
-#sh.auth .later{display:none}
-#sh.auth #sb{text-align:center}
-
-/* Calm version: no sunset, soft headlight, white button */
-#sh.auth::before{display:none}
-#sh.auth{background:#000a}
-#sh.auth>div{animation:none}
-.ar-car img{filter:saturate(.25) brightness(.9);mix-blend-mode:lighten}
-#sh.auth h1{font-size:clamp(17px,4.6vw,20px)!important}
-html #sh.auth #sb .main#ar-go{background:#fff!important;color:#111!important}
+#ar-go.ok i{display:grid;place-items:center;background:#22a35b;color:#fff;font-style:normal;margin-top:-13px}
+#ar-go.ok i::after{content:"✓";font-size:15px;font-weight:700}
+html body #sh.auth .ar-link{display:inline-block;margin:0 auto 6px;text-decoration:underline;font-weight:700;color:var(--ink);font-size:15px}
+.ar-note{color:#7a8a80;font-size:12px;margin:0}
+html body #sh.auth .later{display:block!important;background:none!important;border:0!important;box-shadow:none!important;color:var(--muted)!important;height:auto!important;font-size:14px!important;font-weight:600!important;text-decoration:underline;margin:0 auto;width:auto!important}
+html body #sh.auth #er{color:#c0392b;font-size:13px;display:block;text-align:center}

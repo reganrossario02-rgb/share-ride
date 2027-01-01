@@ -1,15 +1,16 @@
-// Login box styled like the design video
+// Login sheet styled like the design video (light, photo above)
 (()=>{
 const lock='<svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM9 11V8a3 3 0 016 0v3"/></svg>';
+const eyeIcon='<svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const prev=login;
 login=signup=>{
   prev(signup);
-  const sb=$('sb'),box=sb.firstElementChild,q=s=>sb.querySelector(s);
-  $('sh').classList.add('auth');
-  $('sh').classList.remove('done');
-  box.insertAdjacentHTML('afterbegin','<div class="ar-top"><b>Share Ride</b><button type="button" aria-label="Close">×</button></div>');
-  q('.ar-top button').onclick=()=>q('[data-later]').click();
-  q('.logincar,.road').outerHTML='<div class="ar-car"><img src="login-car.png" alt=""></div>';
+  const sb=$('sb'),box=sb.firstElementChild,q=s=>sb.querySelector(s),sh=$('sh');
+  sh.classList.add('auth');
+  sh.classList.remove('done');
+  if(!sh.querySelector('.ar-photo'))sh.insertAdjacentHTML('afterbegin','<div class="ar-photo"><img src="login-photo.jpg" alt=""></div>');
+  box.insertAdjacentHTML('afterbegin','<div class="ar-top"><b>Share Ride</b></div>');
+  q('.logincar,.road')?.remove();
   const h=q('h1');
   h.textContent='Share the road. Split the cost.';
   h.insertAdjacentHTML('beforebegin','<p class="ar-sub">Intercity and local pools</p>');
@@ -19,6 +20,14 @@ login=signup=>{
   wrap.innerHTML=lock+'<span>+91</span>';
   wrap.appendChild(ph);
   ph.type='tel';
+  const pw=$('pw'),pwWrap=document.createElement('div');
+  pwWrap.className='ar-pw';
+  pw.before(pwWrap);
+  pwWrap.append(pw);
+  const eye=document.createElement('button');
+  eye.type='button';eye.className='ar-eye';eye.setAttribute('aria-label','Show password');eye.innerHTML=eyeIcon;
+  eye.onclick=()=>{pw.type=pw.type==='password'?'text':'password'};
+  pwWrap.append(eye);
   const [go,swap]=box.querySelectorAll(':scope>.main:not(.later)');
   go.id='ar-go';
   go.innerHTML=`<span>${go.textContent}</span><i></i>`;
