@@ -9,6 +9,8 @@
   // soft pink cards, only inside the Women only section
   const style = document.createElement('style');
   style.textContent = `
+html body #m button.cat-back{display:grid;place-items:center;width:44px!important;min-width:0;height:44px;margin:0 0 26px!important;padding:0!important;border-radius:50%!important;border:0!important;background:rgba(255,255,255,.9)!important;color:#8e2a5a!important;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.08)!important}
+.cat-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 body[data-section="women"] .ride{position:relative;background:#fdf6f8!important;border:1px solid #e8bccb!important;color:#3d1126!important;box-shadow:none!important;padding-top:30px!important}
 body[data-section="women"] .ride small{color:#8a5a6e!important}
 body[data-section="women"] .ride .price{color:#b03d6c!important}
@@ -39,8 +41,8 @@ body[data-section="women"] .ride::after{content:"Women only";position:absolute;t
   window.openCat = c => {
     set(c);
     const m = document.getElementById('m');
-    m.innerHTML = `<div style="max-width:640px;margin:0 auto;padding-top:56px">
-      <button class="pill">&lsaquo; Back</button>
+    m.innerHTML = `<div style="max-width:640px;margin:0 auto;padding:18px 20px 0">
+      <button type="button" class="cat-back" aria-label="Back"><span aria-hidden="true">&#8249;</span><span class="cat-sr">Back</span></button>
       <h1>${INFO[c][0]}</h1><p style="color:var(--d)">${INFO[c][1]}</p>
       <button class="main">Book a ride</button>
       <button class="main">Post a ride</button></div>`;
