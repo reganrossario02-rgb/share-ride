@@ -38,7 +38,7 @@ login=signup=>{
 };
 // Spinner, then green tick and sunset, then into the app
 auth=async signup=>{
-  const b=$('ar-go'),er=$('er');
+  const b=$('ar-go'),er=$('er'),sh=$('sh');
   if(b.classList.contains('busy'))return;
   if(signup&&!$('a').checked)return er.textContent='Confirm that you are 18 or older.';
   er.textContent='';
@@ -48,7 +48,7 @@ auth=async signup=>{
     b.classList.replace('busy','ok');
     b.disabled=true;
     $('sh').classList.add('done');
-    setTimeout(enter,1500);
+    setTimeout(()=>{ sh.classList.remove('auth','done'); sh.querySelectorAll('.ar-photo').forEach(p=>p.remove()); enter(); },1500);
   }catch(e){b.classList.remove('busy');er.textContent=e.message}
 };
 })();
