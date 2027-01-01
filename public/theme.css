@@ -18,7 +18,7 @@ nav .on{color:var(--y)}
 #app>nav{grid-row:1;overflow:auto;background:var(--bg)}
 #app>main{grid-column:2;grid-row:1;padding:0 max(32px,calc((100% - 1240px)/2)) 40px}
 #app>select{position:absolute!important;top:18px;right:140px;margin:0!important;background:var(--s);border-radius:99px}
-#app>nav::before{content:"📍 Share Ride"}
+#app>nav::before{content:"📍 sharemyride"}
 #app>nav button.on{background:linear-gradient(90deg,var(--y),color-mix(in srgb,var(--y) 35%,#000));color:#111}
 .hero{margin:0 -32px 8px;padding:54px 32px 8px;min-height:190px}.hero .sky{left:30%;width:70%}.hero h1{font-size:52px}
 .act{top:18px;right:24px}

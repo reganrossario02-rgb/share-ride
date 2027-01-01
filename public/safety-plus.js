@@ -48,7 +48,7 @@
       store('liveTrip', { token, until: Date.now() + 43200000 });
       const p = await where();
       if (p) await api('/api/safety/where', { code: token, lat: p.latitude, lon: p.longitude });
-      const text = `My Share Ride trip: ${t.from_place} to ${t.to_place}. Follow it here: ${location.origin}/trip.html?t=${token}`;
+      const text = `My sharemyride trip: ${t.from_place} to ${t.to_place}. Follow it here: ${location.origin}/trip.html?t=${token}`;
       $('sfBox').innerHTML = `<div class="sf"><a target="_blank" rel="noopener" href="${wa('', text)}">Send on WhatsApp</a></div>`;
     });
     on('[data-start]', b => {

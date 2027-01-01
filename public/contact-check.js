@@ -55,12 +55,12 @@
     var t = clean(input);
     if (!t.trim()) return "";
     var squish = t.replace(/[^a-z0-9]/g, "");
-    if (/(whatsapp|whatsap|watsapp|wtsapp|telegram|instagram|snapchat|gpay|googlepay|phonepe|paytm|callme|pingme|textme|mynumber|mycontact|mymobile|mynum)/.test(squish)) return "Chat apps and contact details can't be shared. Keep the talk in Share Ride.";
+    if (/(whatsapp|whatsap|watsapp|wtsapp|telegram|instagram|snapchat|gpay|googlepay|phonepe|paytm|callme|pingme|textme|mynumber|mycontact|mymobile|mynum)/.test(squish)) return "Chat apps and contact details can't be shared. Keep the talk in sharemyride.";
     if (spokenNumber(t)) return "Phone numbers can't be shared.";
     if (/[a-z0-9._%+-]+@[a-z0-9.-]+/.test(t) || /(^|\s)@[a-z0-9_.]{3,}/.test(t)) return "Email addresses, UPI IDs and handles can't be shared.";
     if (/(https?:\/\/|www\.|\b[a-z0-9-]+\.(com|in|co|me|app|io|net|org|ly|link)\b)/.test(t)) return "Links can't be shared.";
-    if (/\b(whats\s?app|whatsap|watsapp|telegram|instagram|insta|facebook|snapchat|gpay|g\s?pay|google\s?pay|phone\s?pe|paytm|upi)\b/.test(t)) return "Chat apps and payment IDs can't be shared. Payments stay inside Share Ride.";
-    if (/\b(call|ping|text|msg|message|dm)\s+(me|pannu|pannunga)\b|\b(my|en|enga)\s+(number|no|num|contact)\b|\b(number|contact)\s+(send|share|kudu|kodunga|anuppu)/.test(t)) return "Contact details can't be shared. Keep the talk in Share Ride.";
+    if (/\b(whats\s?app|whatsap|watsapp|telegram|instagram|insta|facebook|snapchat|gpay|g\s?pay|google\s?pay|phone\s?pe|paytm|upi)\b/.test(t)) return "Chat apps and payment IDs can't be shared. Payments stay inside sharemyride.";
+    if (/\b(call|ping|text|msg|message|dm)\s+(me|pannu|pannunga)\b|\b(my|en|enga)\s+(number|no|num|contact)\b|\b(number|contact)\s+(send|share|kudu|kodunga|anuppu)/.test(t)) return "Contact details can't be shared. Keep the talk in sharemyride.";
     var TA = { onnu: "1", ondru: "1", rendu: "2", irandu: "2", moonu: "3", moondru: "3", naalu: "4", naangu: "4", anju: "5", aindhu: "5", aaru: "6", ezhu: "7", ettu: "8", ombodhu: "9", onbathu: "9", poojyam: "0" };
     var n = t.replace(/\b[a-z]+\b/g, function (w) { return TA.hasOwnProperty(w) ? TA[w] : w; })
       .replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine)\b/g, function (w) { return WORDS[w]; })

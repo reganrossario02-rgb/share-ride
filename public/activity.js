@@ -64,7 +64,7 @@
   function chatWith(x) {
     sheet(`<h2 style="margin-top:0">${esc(x.mine ? x.passenger : x.driver)}</h2><div id="chDeal" class="ac-card"></div><div id="chLog" style="max-height:30vh;overflow:auto"></div>
       <div class="ac-acts">${['Where is the pickup?', 'What time exactly?', 'I have one bag'].map(q => `<button data-q="${q}">${q}</button>`).join('')}</div>
-      <small>Keep talks and payment in Share Ride. Numbers are blocked.</small>
+      <small>Keep talks and payment in sharemyride. Numbers are blocked.</small>
       <input id="chText" maxlength="300" placeholder="Message"><small id="chErr" role="alert"></small>
       <button class="main" id="chSend">Send</button><button class="main" onclick="shut()">Close</button>`);
     const log = document.getElementById('chLog'), input = document.getElementById('chText');
@@ -116,7 +116,7 @@
     if (act === 'price') { const r = mine.find(v => v.id === id); return editPrice(r.id, r.price, r.original || r.price); }
     if (act === 'shareride' || act === 'repost' || act === 'drop') {
       const r = mine.find(v => v.id === id);
-      if (act === 'shareride') return share(`I am driving ${r.from} to ${r.to} on ${r.time}, ₹${r.price} per seat. Book on Share Ride: ${location.origin}/index.html?ride=${r.id}`);
+      if (act === 'shareride') return share(`I am driving ${r.from} to ${r.to} on ${r.time}, ₹${r.price} per seat. Book on sharemyride: ${location.origin}/index.html?ride=${r.id}`);
       if (act === 'repost') return postAgain(r.from, r.to);
       return sheet(`<h2 style="margin-top:0">Cancel this ride?</h2><small>Riders who requested it will be told.</small>
         <button class="main" id="acYes">Yes, cancel ride</button><button class="main" onclick="shut()">Keep ride</button>`),
@@ -138,7 +138,7 @@
       return;
     }
     if (act === 'route') return window.open(`https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(x.from_place)}&destination=${encodeURIComponent(x.to_place)}`, '_blank', 'noopener');
-    if (act === 'share') return share(`My Share Ride trip: ${x.from_place} to ${x.to_place}, ${x.time}. Driver: ${x.driver}.`);
+    if (act === 'share') return share(`My sharemyride trip: ${x.from_place} to ${x.to_place}, ${x.time}. Driver: ${x.driver}.`);
     if (x.mine) return postAgain(x.from_place, x.to_place);
     await go('home');
     where();

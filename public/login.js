@@ -9,7 +9,7 @@ login=signup=>{
   sh.classList.add('auth');
   sh.classList.remove('done');
   if(!sh.querySelector('.ar-photo'))sh.insertAdjacentHTML('afterbegin','<div class="ar-photo"><img src="login-photo.jpg" alt=""></div>');
-  box.insertAdjacentHTML('afterbegin','<div class="ar-top"><b>Share Ride</b></div>');
+  box.insertAdjacentHTML('afterbegin','<div class="ar-top"><b>sharemyride</b></div>');
   q('.logincar,.road')?.remove();
   const h=q('h1');
   h.textContent='Share the road. Split the cost.';

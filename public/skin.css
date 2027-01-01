@@ -1,4 +1,4 @@
-/* Share Ride skin: cream, forest green, minimal. Loads last. */
+/* sharemyride skin: cream, forest green, minimal. Loads last. */
 :root,html[data-mode="dark"]{--bg:#0d1511;--s:#16211b;--l:#26352b;--ink:#eef2ea;--d:#9aa89d;--g:#2f7a56;--gt:#fff;--ga:#8fd0aa;--gs:#1c2b22;--y:#2f7a56}
 html[data-mode="light"]{--bg:#f4f2ea;--s:#fff;--l:#e5e1d4;--ink:#16231c;--d:#677267;--g:#14452f;--gt:#fff;--ga:#14452f;--gs:#e9efe1;--y:#14452f}
 

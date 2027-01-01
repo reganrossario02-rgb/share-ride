@@ -1,6 +1,6 @@
 {
-  "name": "Share Ride",
-  "short_name": "Share Ride",
+  "name": "sharemyride",
+  "short_name": "sharemyride",
   "description": "Share car and bike rides and split fuel costs",
   "start_url": "/index.html?source=app",
   "scope": "/",

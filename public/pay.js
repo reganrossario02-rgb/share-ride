@@ -26,7 +26,7 @@ async function payFee(id, button) {
     });
     const o = await api(`/api/bookings/${id}/order`, {});
     new Razorpay({
-      key: o.key, order_id: o.order, name: 'Share Ride', description: 'Booking fee',
+      key: o.key, order_id: o.order, name: 'sharemyride', description: 'Booking fee',
       handler: async r => { try { await api(`/api/bookings/${id}/verify`, r); contactSheet(id); } catch (e) { fail(e.message); } },
       modal: { ondismiss: () => fail('') }
     }).open();
