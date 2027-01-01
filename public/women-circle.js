@@ -56,6 +56,12 @@ body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16
     history.back();
   };
 
+  const forcePink = b => {
+    b.style.setProperty('background', 'linear-gradient(135deg,#8e2a5a,#c65d8a)', 'important');
+    b.style.setProperty('color', '#fff', 'important');
+    b.style.setProperty('border', '0', 'important');
+    b.style.setProperty('box-shadow', '0 8px 20px rgba(142,42,90,.3)', 'important');
+  };
   const paint = () => {
     const heads = headings('Women only');
     if (!heads.length && !document.querySelector('.wc-page')) { if (hidden.size) restore(); return; }
@@ -91,8 +97,8 @@ body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16
       const buttons = [...box.querySelectorAll('button,a')];
       buttons.forEach(b => {
         const t = b.textContent.trim();
-        if (/^Book a ride/.test(t)) { b.classList.add('wc-btn'); b.innerHTML = CAR + '<span class="wc-div"></span><span class="wc-btn-text">Book a ride</span>' + ARROW; actions.append(b); }
-        if (/^Post a ride/.test(t)) { b.classList.add('wc-btn'); b.innerHTML = EDIT + '<span class="wc-div"></span><span class="wc-btn-text">Post a ride</span>' + ARROW; actions.append(b); }
+        if (/^Book a ride/.test(t)) { b.classList.add('wc-btn'); b.innerHTML = CAR + '<span class="wc-div"></span><span class="wc-btn-text">Book a ride</span>' + ARROW; forcePink(b); actions.append(b); }
+        if (/^Post a ride/.test(t)) { b.classList.add('wc-btn'); b.innerHTML = EDIT + '<span class="wc-div"></span><span class="wc-btn-text">Post a ride</span>' + ARROW; forcePink(b); actions.append(b); }
       });
       const note = document.createElement('p');
       note.className = 'wc-note';
