@@ -1,26 +1,28 @@
 // "Women's Circle" page. Applies only where a heading reads "Women only".
 (() => {
   const css = `
-.wc-page{background:#fbf1f4!important;color:#3d1126!important;border-radius:24px;overflow:hidden;padding:0 0 26px!important;position:relative;box-sizing:border-box}
-.wc-hero{position:relative;height:200px;background:linear-gradient(160deg,#b8457a 0%,#d77a9b 70%,#e7a0b8 100%);overflow:hidden}
+.wc-page{background:#fff5f8!important;color:#3d1126!important;border-radius:28px;overflow:hidden;padding:0 0 30px!important;position:relative;box-sizing:border-box;box-shadow:0 12px 40px rgba(176,61,108,.12)}
+.wc-hero{position:relative;height:210px;background:linear-gradient(135deg,#6e1b44 0%,#b8457a 45%,#e88ab0 85%,#ffd3e0 100%);overflow:hidden}
+.wc-hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1.5px,transparent 1.5px);background-size:22px 22px;opacity:.5}
 .wc-wave{position:absolute;left:0;bottom:-1px;width:100%;height:96px;display:block}
 .wc-top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:2}
-.wc-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#8e2a5a;font:600 13px/1 inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.wc-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.95);color:#8e2a5a;font:600 13px/1 inherit;font-size:13px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .wc-pill:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.wc-shield{position:absolute;left:50%;top:50px;transform:translateX(-50%);width:70px;height:82px;z-index:1}
+.wc-shield{position:absolute;left:50%;top:48px;transform:translateX(-50%);width:76px;height:88px;z-index:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
 .wc-body{padding:0 22px;text-align:center}
-.wc-title{font-size:26px!important;font-weight:700!important;color:#3d1126!important;margin:14px 0 6px!important;letter-spacing:-.01em;text-align:center}
-.wc-tag{color:#8a5a6e;font-size:15px;margin:0 0 14px}
-.wc-rule{width:36px;height:3px;border-radius:3px;background:#d77a9b;margin:0 auto 22px}
+.wc-title{font-size:28px!important;font-weight:800!important;color:#6e1b44!important;margin:16px 0 6px!important;letter-spacing:-.01em;text-align:center}
+.wc-tag{color:#a6597e;font-size:15px;margin:0 0 14px;font-weight:500}
+.wc-rule{width:44px;height:4px;border-radius:4px;background:linear-gradient(90deg,#b8457a,#ffb6c9);margin:0 auto 22px}
 .wc-actions{width:100%;max-width:420px;margin:0 auto 12px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;float:none!important;position:static!important}
-.wc-page .wc-btn{display:flex!important;align-items:center;justify-content:center;width:100%!important;max-width:none!important;min-width:0!important;float:none!important;position:static!important;left:auto!important;right:auto!important;height:52px;margin:0!important;border-radius:999px!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important;box-sizing:border-box}
-.wc-page .wc-solid{background:#b03d6c!important;color:#fff!important;border:0!important}
-.wc-page .wc-line{background:transparent!important;color:#b03d6c!important;border:1.5px solid #d99ab3!important}
-.wc-page .wc-btn:focus-visible{outline:2px solid #b03d6c;outline-offset:3px}
-.wc-note{color:#8a5a6e;font-size:12px;margin-top:6px}
+.wc-page .wc-btn{display:flex!important;align-items:center;justify-content:center;width:100%!important;max-width:none!important;min-width:0!important;float:none!important;position:static!important;left:auto!important;right:auto!important;height:54px;margin:0!important;border-radius:999px!important;font-size:16px!important;font-weight:700!important;box-sizing:border-box;transition:transform .15s}
+.wc-page .wc-btn:active{transform:scale(.97)}
+.wc-page .wc-solid{background:linear-gradient(135deg,#8e2a5a,#c65d8a)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(142,42,90,.35)!important}
+.wc-page .wc-line{background:#fff!important;color:#8e2a5a!important;border:2px solid #e8a9c2!important;box-shadow:none!important}
+.wc-page .wc-btn:focus-visible{outline:2px solid #8e2a5a;outline-offset:3px}
+.wc-note{color:#a6597e;font-size:12px;margin-top:8px;font-weight:500}
 body:has(.wc-page) .uhome .ua{display:none !important}
 body:has(.wc-page) #nbell{display:none !important}
-`;
+`
   const style = document.createElement('style');
   style.textContent = css;
   document.head.append(style);
