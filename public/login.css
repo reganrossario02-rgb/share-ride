@@ -1,7 +1,7 @@
 /* Login, as in the design video: light sage background, photo card, light sheet */
 html body #sh.auth{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:linear-gradient(180deg,#efe9df 0%,#e7ece6 55%,#dfe8e1 100%);color-scheme:light;--ink:#13221a;--muted:#6b7c71;--line:#dce6df;--field:#f4f8f5;--brand:#1f4d33;z-index:6}
 html body #sh.auth::before{display:none}
-html body #sh.auth>.ar-photo{width:min(92vw,420px);aspect-ratio:1000/560;border-radius:22px;overflow:hidden;box-shadow:0 16px 36px #21412f22;background:none;border:0;padding:0;margin:0;animation:none;max-height:none}
+html body #sh.auth>.ar-photo{width:min(92vw,420px);aspect-ratio:1200/595;border-radius:22px;overflow:hidden;box-shadow:0 16px 36px #21412f22;background:none;border:0;padding:0;margin:0;animation:none;max-height:none}
 .ar-photo img{display:block;width:100%;height:100%;object-fit:cover}
 html body #sh.auth #sb{position:relative;width:min(92vw,420px);max-height:calc(100% - 8px);overflow:auto;background:#fff;color:var(--ink);border:1px solid #e4ebe6;border-radius:26px;padding:20px 20px 18px;box-shadow:0 18px 40px #21412f1f;animation:ar-in .35s ease-out;box-sizing:border-box}
 @keyframes ar-in{from{opacity:0;transform:translateY(8px)}}
