@@ -98,7 +98,7 @@ body:has(.wc-page) .uhome .ua{display:none !important}
       heroRow.append(textCol);
       const illusWrap = document.createElement('div');
       illusWrap.className = 'wc-illus-wrap';
-      illusWrap.innerHTML = '<img src="/women-only.png" alt="" style="width:100%;height:auto;display:block">';
+      illusWrap.innerHTML = '<img src="/ponny.png" alt="" style="width:100%;height:auto;display:block;mix-blend-mode:multiply">';
       heroRow.append(illusWrap);
       body.append(heroRow);
       const rule = document.createElement('div');
