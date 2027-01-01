@@ -9,7 +9,7 @@ html body:has(.uhome) button[style*="top:8px"] { display: none !important; }
 
   /* top bar: brand left, Log in / bell right. The theme bar sits behind it at 60px. */
   html body .uhome .uh { display: flex !important; justify-content: space-between; align-items: center; height: 60px; margin: 0 0 4px !important; padding-top: 0 !important; position: relative; z-index: 5; }
-  html body .uhome .ub { display: flex !important; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; letter-spacing: -.3px; }
+  html body .uhome .ub { display: flex !important; align-items: center; gap: 10px; font-size: 24px; font-weight: 800; letter-spacing: -.3px; }
   html body .uhome .ub i { width: 34px; height: 34px; border-radius: 11px; }
   html body .uhome .ua { position: static !important; display: flex !important; align-items: center; gap: 8px; }
   html body .uhome .ulogin { height: 40px; padding: 0 18px; }

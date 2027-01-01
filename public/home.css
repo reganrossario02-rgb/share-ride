@@ -2,7 +2,7 @@
 @media(min-width:900px){.uhome{max-width:760px;padding-top:80px}}
 .uhome svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .uh{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.ub{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.4px}
+.ub{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:800;letter-spacing:-.4px}
 .ub i{width:34px;height:34px;border-radius:11px;background:var(--g);color:#fff;display:grid;place-items:center}
 .ub i svg{width:18px;height:18px}
 .ua{display:flex;gap:8px;align-items:center}
