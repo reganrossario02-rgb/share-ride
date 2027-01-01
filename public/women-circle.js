@@ -21,7 +21,8 @@
 .wc-page .wc-btn:focus-visible{outline:2px solid #8e2a5a;outline-offset:3px}
 .wc-note{color:#a6597e;font-size:12px;margin-top:8px;font-weight:500}
 body:has(.wc-page) .uhome .ua{display:none !important}
-body:has(.wc-page) #nbell{display:none !important}
+body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16px!important;right:16px!important;left:auto!important;z-index:3!important;background:rgba(255,255,255,.95)!important;color:#8e2a5a!important;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.15)!important}
+.wc-top .wc-pill:last-child{margin-right:48px}
 `
   const style = document.createElement('style');
   style.textContent = css;
