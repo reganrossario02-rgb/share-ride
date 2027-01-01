@@ -19,24 +19,61 @@
   </form>
 </main>
 
-<main id="dash" hidden>
+<div id="dash" hidden>
   <header class="top">
-    <b>Share Ride admin</b>
+    <div><b>Share Ride admin</b><span class="muted small" id="today"></span></div>
     <button class="ghost" id="logout" type="button">Sign out</button>
   </header>
-  <section class="stats" id="stats"></section>
-  <nav class="tabs">
-    <button type="button" class="on" data-tab="users">Users</button>
-    <button type="button" data-tab="verify">Verification</button>
+
+  <nav class="tabs" role="tablist">
+    <button type="button" class="on" data-tab="overview">Overview</button>
+    <button type="button" data-tab="users">Users</button>
+    <button type="button" data-tab="rides">Rides</button>
+    <button type="button" data-tab="review">Needs review <span class="count" id="reviewCount"></span></button>
   </nav>
-  <section id="tab-users" class="panel">
-    <div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Age</th><th>Gender</th><th>Passenger</th><th>Driver</th><th>Last login</th></tr></thead><tbody id="users"></tbody></table></div>
+
+  <section id="tab-overview" class="panel"></section>
+
+  <section id="tab-users" class="panel" hidden>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search by name or phone">
+      <select id="filter">
+        <option value="all">Everyone</option>
+        <option value="passenger">Passenger verified</option>
+        <option value="driver">Driver verified</option>
+        <option value="waiting">Waiting for review</option>
+        <option value="never">Never logged in</option>
+      </select>
+    </div>
+    <p class="muted small">Tap a person to see everything about them.</p>
+    <div class="tablewrap"><table><thead><tr>
+      <th>Name</th><th>Phone</th><th>Age</th><th>Gender</th><th>As passenger</th><th>As driver</th><th>Rides posted</th><th>Bookings</th><th>Last login</th>
+    </tr></thead><tbody id="users"></tbody></table></div>
   </section>
-  <section id="tab-verify" class="panel" hidden>
+
+  <section id="tab-rides" class="panel" hidden>
+    <p class="muted small">Latest 200 rides, newest first.</p>
+    <div class="tablewrap"><table><thead><tr>
+      <th>Ride</th><th>From</th><th>To</th><th>When</th><th>Driver</th><th>Seats left</th><th>Price</th><th>Section</th><th>Bookings</th>
+    </tr></thead><tbody id="rides"></tbody></table></div>
+  </section>
+
+  <section id="tab-review" class="panel" hidden>
+    <h2>Driver and passenger checks</h2>
+    <p class="muted small">"Waiting" means the person sent it and nobody has checked it yet.</p>
     <div id="queue"></div>
+    <h2>Documents</h2>
+    <div id="docs"></div>
   </section>
-  <p class="muted small">Phone numbers are masked. ID documents are not shown here.</p>
-</main>
+
+  <p class="muted small foot">Phone numbers are partly hidden. Document photos are not shown here yet; you approve or reject them by their status.</p>
+</div>
+
+<aside id="detail" class="drawer" hidden>
+  <div class="drawerTop"><button class="ghost" id="closeDetail" type="button">Close</button></div>
+  <div id="detailBody"></div>
+</aside>
+
 <script src="admin.js"></script>
 </body>
 </html>
