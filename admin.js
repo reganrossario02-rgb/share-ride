@@ -23,6 +23,8 @@ module.exports = (app, db) => {
 
   app.post("/api/admin/login", safe(async (req, res) => {
     const ip = req.ip;
+    if (!process.env.ADMIN_CODE || !process.env.ADMIN_PASSWORD_HASH)
+      return res.status(503).json({ error: "Admin sign-in is not set up in Vercel yet" });
     if (recent(ip).length >= 5) return res.status(429).json({ error: "Too many tries. Wait 15 minutes." });
     const code = String(req.body?.code || "");
     const password = String(req.body?.password || "");

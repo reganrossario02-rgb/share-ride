@@ -47,7 +47,9 @@ auth=async signup=>{
     b.classList.add('busy');
     try{
       const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:'82201',password:$('pw').value}),credentials:'same-origin'});
-      if(!r.ok) throw new Error('Wrong admin ID or password');
+      if(r.status===404) throw new Error('Admin sign-in is not on the live site yet. Push the latest code.');
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok) throw new Error(j.error||'Wrong admin ID or password');
       location.href='admin.html';
     }catch(e){b.classList.remove('busy');er.textContent=e.message}
     return;
