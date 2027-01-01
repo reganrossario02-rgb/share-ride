@@ -50,6 +50,7 @@ app.post("/api/logout", (req, res) => { req.session = null; res.json({}); });
 
 require("./maps")(app);
 require("./privacy")(app);
+require("./safety-plus")(app, db);
 require("./pay")(app, db);
 require("./google")(app, db);
 require("./category")(app, db);

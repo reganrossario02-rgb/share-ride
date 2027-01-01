@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Share Ride trip</title>
+<body style="font-family:system-ui;max-width:420px;margin:24px auto;padding:0 16px"><h2>Share Ride trip</h2><div id="t">Loading...</div>
+<script>
+const e = s => String(s ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+async function load() {
+  const r = await fetch('/api/trip/' + encodeURIComponent(new URLSearchParams(location.search).get('t')));
+  const d = await r.json();
+  document.getElementById('t').innerHTML = !r.ok ? e(d.error) : `<p><b>${e(d.from_place)} to ${e(d.to_place)}</b><br>${e(d.time)}</p><p>Rider: ${e(d.rider)}<br>Driver: ${e(d.driver)}<br>Vehicle: ${e(d.color)} ${e(d.model)} ${e(d.reg_number)}</p>` +
+    (d.lat ? `<p><a href="https://maps.google.com/?q=${Number(d.lat)},${Number(d.lon)}">Open last location</a><br>Seen ${e(new Date(d.seen_at).toLocaleTimeString())}</p>` : '<p>No location yet.</p>') + '<p><a href="tel:112">Emergency: call 112</a></p>';
+}
+load().catch(() => {}); setInterval(() => load().catch(() => {}), 30000);
+</script>
