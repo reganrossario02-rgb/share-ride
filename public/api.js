@@ -10,6 +10,19 @@ const send = async (url, body) => {
 const FAST = /^\/api\/(me|my-details|profile|my-rules|documents|config)$/, memo = new Map();
 const api = async (url, body) => {
   if (body) { memo.clear(); try { return await send(url, body); } finally { memo.clear(); } }
+  // activity: show the last list at once, then redraw only if the server's copy changed
+  if (url === '/api/bookings' || url === '/api/myrides') {
+    const old = memo.get(url);
+    const fresh = send(url).then(d => {
+      const now = JSON.stringify(d), changed = old && old.text !== now;
+      if (!old || memo.get(url) === old) memo.set(url, { text: now });
+      if (changed && tab === 'trips' && !$('sh').classList.contains('on')) setTimeout(() => go('trips'));
+      return d;
+    });
+    if (!old) return fresh;
+    fresh.catch(() => {});
+    return JSON.parse(old.text);
+  }
   if (!FAST.test(url)) return send(url);
   let hit = memo.get(url);
   if (!hit || Date.now() - hit.at > 60000) {
@@ -19,7 +32,7 @@ const api = async (url, body) => {
   }
   return structuredClone(await hit.p);
 };
-setTimeout(() => api('/api/me').then(u => u && ['/api/my-details', '/api/documents'].forEach(x => api(x).catch(() => {}))).catch(() => {}), 300);
+setTimeout(() => api('/api/me').then(u => u && ['/api/my-details', '/api/documents', '/api/bookings', '/api/myrides'].forEach(x => api(x).catch(() => {}))).catch(() => {}), 300);
 let me = null, from = 'Chennai';
 
 login = (signup = false) => {
