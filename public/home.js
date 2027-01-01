@@ -48,7 +48,7 @@
     const tiles = TILES.map((t, i) => `<button data-t="${i}"><i>${S(I[t[1]])}</i>${t[0]}</button>`).join('');
     const list = rows.map(r => `<button><i>${S(I[r.ic])}</i><div><b>${esc(r.t)}</b>${r.s ? `<small>${esc(r.s)}</small>` : ''}</div>${S(I.arrow)}</button>`).join('');
     m.innerHTML = `<div class="uhome">
-      <div class="uh"><div class="ub"><i>${S(I.pin)}</i><b>Share Ride</b></div>
+      <div class="uh"><div class="ub"><b>Share Ride</b></div>
         <div class="ua"><button class="ulogin" onclick="login()">Log in</button><button aria-label="Notifications" onclick="bell()">${S(I.bell)}</button></div></div>
       <div class="uhero"><video class="uvideo" src="car.mp4" autoplay muted loop playsinline aria-hidden="true"></video><h1 class="ug"></h1><p class="ugs"></p></div>
       ${tabs()}
