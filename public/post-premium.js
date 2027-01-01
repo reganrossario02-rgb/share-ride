@@ -82,3 +82,50 @@
   new MutationObserver(dress).observe(document.getElementById('m'), { childList: true, subtree: true });
   dress();
 })();
+
+/* pickup-style */
+(() => {
+  const tidy = () => {
+    const route = document.querySelector('#m .pp-wrap[data-rich] .pp-card');
+    if (!route || route.classList.contains('pp-route')) return;
+    route.classList.add('pp-route');
+    const rows = [...route.querySelectorAll('.pp-row')], swap = rows.pop();
+    rows.forEach(menu => {
+      menu.classList.add('pp-drop');
+      const hold = document.createElement('div');
+      hold.className = 'pp-hold';
+      menu.before(hold);
+      hold.append(menu);
+      [...menu.children].forEach((b, i) => b.insertAdjacentHTML('afterbegin', i ? '&#128506;&#65038; ' : '&#9678; '));
+    });
+    swap.className = 'pp-swap';
+    swap.firstChild.innerHTML = '&#8645;';
+    swap.firstChild.setAttribute('aria-label', 'Swap pickup and drop');
+    route.querySelectorAll('label')[1].before(swap);
+    document.addEventListener('pointerdown', e => { if (!route.contains(e.target)) rows.forEach(r => { r.hidden = true; }); });
+  };
+  new MutationObserver(tidy).observe(document.getElementById('m'), { childList: true, subtree: true });
+  tidy();
+})();
+/* seat-stepper */
+(() => {
+  const tidy = () => {
+    const nums = document.querySelector('#m .pp-seats');
+    if (!nums || nums.dataset.step) return;
+    nums.dataset.step = 1;
+    const all = [...nums.children], box = document.createElement('div');
+    box.className = 'pp-step';
+    box.innerHTML = '<span>Seats</span><button type="button" aria-label="Fewer seats">&minus;</button><b aria-live="polite"></b><button type="button" aria-label="More seats">+</button>';
+    const [less, more] = box.querySelectorAll('button');
+    const at = () => Math.max(0, all.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+    const show = () => { box.querySelector('b').textContent = at() + 1; less.disabled = at() === 0; more.disabled = at() === all.length - 1; };
+    less.onclick = () => { all[at() - 1].click(); show(); };
+    more.onclick = () => { all[at() + 1].click(); show(); };
+    nums.previousElementSibling.style.display = 'none';
+    nums.style.display = 'none';
+    nums.after(box);
+    show();
+  };
+  new MutationObserver(tidy).observe(document.getElementById('m'), { childList: true, subtree: true });
+  tidy();
+})();

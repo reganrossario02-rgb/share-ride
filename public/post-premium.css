@@ -11,3 +11,27 @@ html:root body:not(.x) #m .pp-wrap .pp-card:first-of-type label{font-size:0;marg
 #m .pp-seats button{min-width:0;padding:0;border-radius:10px}
 html:root body:not(.x) #m .pp-row button[aria-pressed=true]{background:linear-gradient(135deg,#164632,#4f6e47);color:#fff;border-color:transparent}
 html:root body:not(.x) #m .pp-wrap .main{min-height:56px;border-radius:16px;font-size:17px}
+
+/* pickup-style */
+html:root body:not(.x) #m .pp-wrap .pp-card.pp-route{background:transparent!important;border:0!important;padding:8px 0 0!important;overflow:visible}
+html:root body:not(.x) #m .pp-wrap .pp-route label{position:relative;display:block;margin:0 0 14px}
+#m .pp-route label::after{position:absolute;top:-7px;left:14px;padding:0 6px;background:var(--bg);font-size:12px;line-height:14px;color:var(--d)}
+#m .pp-route label:first-of-type::after{content:"Pickup"}
+#m .pp-route label:last-of-type::after{content:"Drop"}
+#m .pp-route label::before{content:"";position:absolute;left:18px;top:50%;width:8px;height:8px;margin-top:-7px;border:3px solid var(--ga);border-radius:50%}
+#m .pp-route label:last-of-type::before{border-radius:2px;background:var(--ga)}
+html:root body:not(.x) #m .pp-wrap .pp-route input{border:1px solid var(--l);border-radius:16px;min-height:60px;padding:0 60px 0 48px;width:100%;box-sizing:border-box}
+html:root body:not(.x) #m .pp-wrap .pp-route input:focus{border-color:var(--ga);outline:0}
+#m .pp-hold{position:relative;height:0;z-index:20}
+html:root body:not(.x) #m .pp-row.pp-drop{position:absolute;left:0;right:0;top:-8px;margin:0;gap:0;flex-wrap:nowrap;background:var(--s);border:1px solid var(--l);border-radius:16px;box-shadow:0 12px 30px #0003}
+#m .pp-row.pp-drop[hidden]{display:none!important}
+html:root body:not(.x) #m .pp-drop button{display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:0;min-height:52px;font-size:14px}
+#m .pp-drop button+button{border-left:1px solid var(--l)}
+#m .pp-swap{position:relative;height:0;z-index:5}
+#m .pp-swap button{position:absolute;right:16px;top:-29px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--l);background:var(--s);color:var(--ga)}
+/* seat-stepper */
+#m .pp-step{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--l);margin-bottom:12px}
+#m .pp-step span{flex:1;font-size:16px;color:var(--d)}
+#m .pp-step b{min-width:32px;text-align:center;font-size:22px;color:var(--ink)}
+html:root body:not(.x) #m .pp-step button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--l);background:transparent;color:var(--ink);font-size:22px}
+html:root body:not(.x) #m .pp-step button:disabled{opacity:.3}
