@@ -98,7 +98,7 @@ body:has(.wc-page) .uhome .ua{display:none !important}
       heroRow.append(textCol);
       const illusWrap = document.createElement('div');
       illusWrap.className = 'wc-illus-wrap';
-      illusWrap.innerHTML = '<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="228" rx="78" ry="10" fill="#f6cdd9" opacity=".5"/><path d="M60 230c2-40 6-70 10-95 3-20 10-33 30-33s27 13 30 33c4 25 8 55 10 95z" fill="#8e2a5a"/><path d="M74 160c6-6 14-10 26-10s20 4 26 10l-4 20c-10-6-16-8-22-8s-12 2-22 8z" fill="#c65d8a"/><circle cx="100" cy="70" r="30" fill="#e8b48f"/><path d="M70 66c0-22 13-38 30-38s30 16 30 38c0 6-1 11-3 16-3-16-13-27-27-27s-24 11-27 27c-2-5-3-10-3-16z" fill="#3d1126"/><path d="M126 54c14 7 22 23 22 42 0 26-7 60-10 86h-13c3-30 8-62 6-82-1-18-6-33-5-46z" fill="#3d1126"/><path d="M150 86c5 5 5 13 0 18-5-5-5-13 0-18z" fill="#c65d8a"/><path d="M34 26c8 2 13 9 14 17M168 40c-6 4-10 10-10 18" stroke="#c65d8a" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>';
+      illusWrap.innerHTML = '<img src="/women-only.png" alt="" style="width:100%;height:auto;display:block">';
       heroRow.append(illusWrap);
       body.append(heroRow);
       const rule = document.createElement('div');
