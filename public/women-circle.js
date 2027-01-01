@@ -11,7 +11,7 @@
 .wc-tag{color:#a6597e;font-size:16px;margin:0 0 10px;font-weight:500}
 .wc-rule{width:48px;height:4px;border-radius:4px;background:#c65d8a;margin:0 0 26px}
 .wc-actions{width:100%;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;float:none!important;position:static!important}
-.wc-page .wc-btn{display:flex!important;align-items:center;justify-content:flex-start!important;gap:14px;width:100%!important;max-width:none!important;min-width:0!important;float:none!important;position:static!important;left:auto!important;right:auto!important;height:58px;margin:0!important;padding:0 20px!important;border-radius:999px!important;font-size:17px!important;font-weight:700!important;box-sizing:border-box;background:linear-gradient(135deg,#8e2a5a,#c65d8a)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(142,42,90,.3)!important}
+.wc-page .wc-btn{display:flex!important;align-items:center;justify-content:center!important;width:100%!important;max-width:none!important;min-width:0!important;float:none!important;position:static!important;left:auto!important;right:auto!important;height:58px;margin:0!important;padding:0 20px!important;border-radius:999px!important;font-size:17px!important;font-weight:700!important;box-sizing:border-box;background:linear-gradient(135deg,#8e2a5a,#c65d8a)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(142,42,90,.3)!important}
 .wc-page .wc-btn:active{transform:scale(.98)}
 .wc-page .wc-btn:focus-visible{outline:2px solid #8e2a5a;outline-offset:3px}
 .wc-ic{width:20px;height:20px;flex:none}
@@ -24,7 +24,6 @@
 .wc-illus-wrap{width:108px;flex:none;position:relative;margin-bottom:4px}
 .wc-illus-wrap svg{width:100%;height:auto;display:block}
 body:has(.wc-page) .uhome .ua{display:none !important}
-body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:20px!important;right:24px!important;left:auto!important;z-index:3!important;background:rgba(255,255,255,.9)!important;color:#8e2a5a!important;border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.08)!important}
 `
   const style = document.createElement('style');
   style.textContent = css;
@@ -99,7 +98,7 @@ body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:20
       heroRow.append(textCol);
       const illusWrap = document.createElement('div');
       illusWrap.className = 'wc-illus-wrap';
-      illusWrap.innerHTML = '<svg viewBox="0 0 160 210" xmlns="http://www.w3.org/2000/svg"><ellipse cx="80" cy="198" rx="62" ry="9" fill="#f6cdd9" opacity=".6"/><path d="M52 150c5-16 15-26 28-26s23 10 28 26l7 40H45z" fill="#8e2a5a"/><circle cx="78" cy="58" r="26" fill="#e8b48f"/><path d="M58 52c0-17 9-30 20-30s20 13 20 30c0 5-1 9-3 13-2-12-9-20-17-20s-15 8-17 20c-2-4-3-8-3-13z" fill="#3d1126"/><path d="M96 46c11 5 17 17 17 32 0 22-6 55-8 78h-10c2-26 7-56 5-74-1-14-4-26-4-36z" fill="#3d1126"/><path d="M26 16c6 2 10 7 11 13M140 30c-5 3-8 8-8 14" stroke="#c65d8a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M132 54c4 4 4 10 0 14-4-4-4-10 0-14z" fill="#c65d8a"/></svg>';
+      illusWrap.innerHTML = "<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg"><ellipse cx="100" cy="228" rx="78" ry="10" fill="#f6cdd9" opacity=".5"/><path d="M60 230c2-40 6-70 10-95 3-20 10-33 30-33s27 13 30 33c4 25 8 55 10 95z" fill="#8e2a5a"/><path d="M74 160c6-6 14-10 26-10s20 4 26 10l-4 20c-10-6-16-8-22-8s-12 2-22 8z" fill="#c65d8a"/><circle cx="100" cy="70" r="30" fill="#e8b48f"/><path d="M70 66c0-22 13-38 30-38s30 16 30 38c0 6-1 11-3 16-3-16-13-27-27-27s-24 11-27 27c-2-5-3-10-3-16z" fill="#3d1126"/><path d="M126 54c14 7 22 23 22 42 0 26-7 60-10 86h-13c3-30 8-62 6-82-1-18-6-33-5-46z" fill="#3d1126"/><path d="M150 86c5 5 5 13 0 18-5-5-5-13 0-18z" fill="#c65d8a"/><path d="M34 26c8 2 13 9 14 17M168 40c-6 4-10 10-10 18" stroke="#c65d8a" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>";
       heroRow.append(illusWrap);
       body.append(heroRow);
       const rule = document.createElement('div');
@@ -111,8 +110,8 @@ body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:20
       const buttons = [...box.querySelectorAll('button,a')];
       buttons.forEach(b => {
         const t = b.textContent.trim();
-        if (/^Book a ride/.test(t)) { b.classList.add('wc-btn'); b.innerHTML = CAR + '<span class="wc-div"></span><span class="wc-btn-text">Book a ride</span>' + ARROW; forcePink(b); actions.append(b); }
-        if (/^Post a ride/.test(t)) { b.classList.add('wc-btn'); b.innerHTML = EDIT + '<span class="wc-div"></span><span class="wc-btn-text">Post a ride</span>' + ARROW; forcePink(b); actions.append(b); }
+        if (/^Book a ride/.test(t)) { b.classList.add('wc-btn'); b.textContent = 'Book a ride'; forcePink(b); actions.append(b); }
+        if (/^Post a ride/.test(t)) { b.classList.add('wc-btn'); b.textContent = 'Post a ride'; forcePink(b); actions.append(b); }
       });
       const note = document.createElement('p');
       note.className = 'wc-note';
