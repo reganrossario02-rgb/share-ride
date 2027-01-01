@@ -1,7 +1,7 @@
 /* Warns while typing when a message could share contact details */
 (() => {
   if (typeof contactCheck !== 'function') return;
-  const skipIds = ['ph', 'pw', 'vr', 'ot', 'nm'];
+  const skipIds = ['ph', 'pw', 'vr', 'ot', 'nm', 'sfPhone'];
   document.addEventListener('input', e => {
     const el = e.target;
     if (!el || !el.matches || !el.matches('input,textarea')) return;
