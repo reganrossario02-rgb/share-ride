@@ -1,53 +1,43 @@
 // "Women's Circle" page. Applies only where a heading reads "Women only".
 (() => {
   const css = `
-.wc-page{background:#fff5f8!important;color:#3d1126!important;border-radius:28px;overflow:hidden;padding:0 0 30px!important;position:relative;box-sizing:border-box;box-shadow:0 12px 40px rgba(176,61,108,.12)}
-.wc-hero{position:relative;height:210px;background:linear-gradient(135deg,#6e1b44 0%,#b8457a 45%,#e88ab0 85%,#ffd3e0 100%);overflow:hidden}
-.wc-hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1.5px,transparent 1.5px);background-size:22px 22px;opacity:.5}
-.wc-wave{position:absolute;left:0;bottom:-1px;width:100%;height:96px;display:block}
-.wc-top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:2}
-.wc-pill{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.95);color:#8e2a5a;font:600 13px/1 inherit;font-size:13px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.wc-pill:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.wc-shield{position:absolute;left:50%;top:48px;transform:translateX(-50%);width:76px;height:88px;z-index:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
-.wc-body{padding:0 22px;text-align:center}
-.wc-title{font-size:28px!important;font-weight:800!important;color:#6e1b44!important;margin:16px 0 6px!important;letter-spacing:-.01em;text-align:center}
-.wc-tag{color:#a6597e;font-size:15px;margin:0 0 14px;font-weight:500}
-.wc-rule{width:44px;height:4px;border-radius:4px;background:linear-gradient(90deg,#b8457a,#ffb6c9);margin:0 auto 22px}
-.wc-actions{width:100%;max-width:420px;margin:0 auto 12px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;float:none!important;position:static!important}
-.wc-page .wc-btn{display:flex!important;align-items:center;justify-content:center;width:100%!important;max-width:none!important;min-width:0!important;float:none!important;position:static!important;left:auto!important;right:auto!important;height:54px;margin:0!important;border-radius:999px!important;font-size:16px!important;font-weight:700!important;box-sizing:border-box;transition:transform .15s}
-.wc-page .wc-btn:active{transform:scale(.97)}
-.wc-page .wc-solid{background:linear-gradient(135deg,#8e2a5a,#c65d8a)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(142,42,90,.35)!important}
-.wc-page .wc-line{background:#fff!important;color:#8e2a5a!important;border:2px solid #e8a9c2!important;box-shadow:none!important}
+.wc-page{background:linear-gradient(180deg,#fbe4ec,#fff7fa)!important;color:#3d1126!important;border-radius:0;overflow:hidden;padding:18px 20px 30px!important;position:relative;box-sizing:border-box}
+.wc-top{display:flex;justify-content:space-between;align-items:center;position:relative;margin-bottom:26px}
+.wc-circle{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);color:#8e2a5a;display:grid;place-items:center;font-size:20px;border:0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.wc-pill{display:inline-flex;align-items:center;height:36px;padding:0 16px;border:0;border-radius:999px;background:rgba(255,255,255,.9);color:#8e2a5a;font:600 13px/1 inherit;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.wc-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0}
+.wc-body{text-align:left}
+.wc-title{font-size:34px!important;font-weight:800!important;color:#6e1b44!important;margin:0 0 8px!important;letter-spacing:-.01em}
+.wc-tag{color:#a6597e;font-size:16px;margin:0 0 10px;font-weight:500}
+.wc-rule{width:48px;height:4px;border-radius:4px;background:#c65d8a;margin:0 0 26px}
+.wc-actions{width:100%;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;float:none!important;position:static!important}
+.wc-page .wc-btn{display:flex!important;align-items:center;justify-content:flex-start!important;gap:14px;width:100%!important;max-width:none!important;min-width:0!important;float:none!important;position:static!important;left:auto!important;right:auto!important;height:58px;margin:0!important;padding:0 20px!important;border-radius:999px!important;font-size:17px!important;font-weight:700!important;box-sizing:border-box;background:linear-gradient(135deg,#8e2a5a,#c65d8a)!important;color:#fff!important;border:0!important;box-shadow:0 8px 20px rgba(142,42,90,.3)!important}
+.wc-page .wc-btn:active{transform:scale(.98)}
 .wc-page .wc-btn:focus-visible{outline:2px solid #8e2a5a;outline-offset:3px}
-.wc-note{color:#a6597e;font-size:12px;margin-top:8px;font-weight:500}
+.wc-ic{width:20px;height:20px;flex:none}
+.wc-div{width:1px;height:22px;background:rgba(255,255,255,.5);flex:none}
+.wc-btn-text{flex:1;text-align:left}
+.wc-arrow{width:18px;height:18px;flex:none}
+.wc-note{color:#a6597e;font-size:12px;margin-top:10px;font-weight:500;text-align:center}
 body:has(.wc-page) .uhome .ua{display:none !important}
-body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16px!important;right:16px!important;left:auto!important;z-index:3!important;background:rgba(255,255,255,.95)!important;color:#8e2a5a!important;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.15)!important}
-.wc-top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:2}
-.wc-circle{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.95);color:#8e2a5a;display:grid;place-items:center;font-size:20px;border:0;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-.wc-center{position:absolute;left:50%;transform:translateX(-50%);margin:0}
-.wc-page .wc-solid{background:linear-gradient(135deg,#8e2a5a,#c65d8a)!important;color:#fff!important}
-.wc-page .wc-line{background:#fff!important;color:#8e2a5a!important;border:2px solid #e8a9c2!important}
+body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16px!important;right:16px!important;left:auto!important;z-index:3!important;background:rgba(255,255,255,.9)!important;color:#8e2a5a!important;border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.08)!important}
 `
   const style = document.createElement('style');
   style.textContent = css;
   document.head.append(style);
 
-  const SHIELD = `<svg class="wc-shield" viewBox="0 0 70 82" aria-hidden="true">
-    <path d="M35 3l30 11v25c0 21-13 34-30 41C18 73 5 60 5 39V14z" fill="#fff" fill-opacity=".96"/>
-    <circle cx="35" cy="35" r="12" fill="none" stroke="#b03d6c" stroke-width="4"/>
-    <path d="M35 47v15M28 55h14" stroke="#b03d6c" stroke-width="4" stroke-linecap="round"/></svg>`;
-  const WAVE = `<svg class="wc-wave" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 52C90 14 170 14 230 46s110 38 170 8V96H0z" fill="#fbf1f4"/></svg>`;
+  const CAR = '<svg class="wc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M5 17a2 2 0 104 0M15 17a2 2 0 104 0M5 17l1.5-5.5A2 2 0 018.4 10h7.2a2 2 0 011.9 1.5L19 17M7 10V7a1 1 0 011-1h8a1 1 0 011 1v3"/></svg>';
+  const EDIT = '<svg class="wc-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>';
+  const ARROW = '<svg class="wc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
 
   const hidden = new Set();
   let origBack = null;
   const headings = t => [...document.querySelectorAll('h1,h2,h3')].filter(el => el.textContent.trim() === t);
   const outerSame = el => { let e = el; while (e.parentElement && e.parentElement.textContent.trim() === el.textContent.trim() && e.parentElement.tagName !== 'BODY') e = e.parentElement; return e; };
 
-  // the app's own back button and the green "Women only" filter chip are replaced by ours
   const leaveTheirs = () => {
     document.querySelectorAll('body *').forEach(el => {
-      if (el.closest('.wc-hero, .wc-page') || el.childElementCount > 3) return;
+      if (el.closest('.wc-top, .wc-page') || el.childElementCount > 3) return;
       const t = el.textContent.trim();
       if (/^[^A-Za-z]*Back$/.test(t)) {
         if (el.tagName === 'BUTTON' || el.tagName === 'A') origBack = origBack || el;
@@ -83,16 +73,11 @@ body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16
       top.className = 'wc-top';
       top.innerHTML = '<button type="button" class="wc-circle wc-back" aria-label="Back">&#8249;</button><span class="wc-pill wc-center">Women-only community</span>';
       top.querySelector('.wc-back').onclick = goBack;
-
-      const hero = document.createElement('div');
-      hero.className = 'wc-hero';
-      hero.innerHTML = WAVE + SHIELD;
-      hero.prepend(top);
-      box.prepend(hero);
+      box.prepend(top);
 
       const body = document.createElement('div');
       body.className = 'wc-body';
-      head.textContent = 'Women\u2019s Circle';
+      head.textContent = 'Women only';
       head.classList.add('wc-title');
       body.append(head);
       const tag = [...box.querySelectorAll('p,div,span')].find(el => el.childElementCount === 0 && /^Rides by women/.test(el.textContent.trim()));
@@ -106,14 +91,14 @@ body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16
       const buttons = [...box.querySelectorAll('button,a')];
       buttons.forEach(b => {
         const t = b.textContent.trim();
-        if (/^Book a ride/.test(t)) { b.classList.add('wc-btn', 'wc-solid'); actions.append(b); }
-        if (/^Post a ride/.test(t)) { b.classList.add('wc-btn', 'wc-line'); actions.append(b); }
+        if (/^Book a ride/.test(t)) { b.classList.add('wc-btn'); b.innerHTML = CAR + '<span class="wc-div"></span><span class="wc-btn-text">Book a ride</span>' + ARROW; actions.append(b); }
+        if (/^Post a ride/.test(t)) { b.classList.add('wc-btn'); b.innerHTML = EDIT + '<span class="wc-div"></span><span class="wc-btn-text">Post a ride</span>' + ARROW; actions.append(b); }
       });
       const note = document.createElement('p');
       note.className = 'wc-note';
       note.textContent = 'Rides from women riders and drivers, shared with care.';
       body.append(note);
-      hero.after(body);
+      top.after(body);
     }
   };
   new MutationObserver(paint).observe(document.body, { childList: true, subtree: true });
