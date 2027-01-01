@@ -45,3 +45,9 @@ html body #sh{z-index:40!important}
 @media (max-width:899px){
   html body #sh>div{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 }
+/* phone header: title and Log in on one line, clear of the top edge */
+@media (max-width:899px){
+  html body .uhome .uh{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:64px!important;margin-top:0!important;padding-top:calc(12px + env(safe-area-inset-top,0px))!important;padding-bottom:10px!important}
+  html body .uhome .uh .ub,html body .uhome .uh .ua{display:flex;align-items:center;margin:0!important}
+  html body .uhome .uh .ulogin{height:40px;margin:0!important;display:flex;align-items:center}
+}
