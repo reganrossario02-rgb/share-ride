@@ -42,6 +42,16 @@ auth=async signup=>{
   if(b.classList.contains('busy'))return;
   if(signup&&!$('a').checked)return er.textContent='Confirm that you are 18 or older.';
   er.textContent='';
+  // the super admin ID goes through the admin check, then opens the admin page
+  if(!signup && $('ph').value.trim()==='82201'){
+    b.classList.add('busy');
+    try{
+      const r=await fetch('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:'82201',password:$('pw').value}),credentials:'same-origin'});
+      if(!r.ok) throw new Error('Wrong admin ID or password');
+      location.href='admin.html';
+    }catch(e){b.classList.remove('busy');er.textContent=e.message}
+    return;
+  }
   b.classList.add('busy');
   try{
     me=await api('/api/'+(signup?'signup':'login'),{name:signup?$('nm').value:'',phone:$('ph').value,password:$('pw').value});
