@@ -29,3 +29,9 @@ html:root body:not(.x) #m .pp-drop button{display:flex;align-items:center;justif
 #m .pp-drop button+button{border-left:1px solid var(--l)}
 #m .pp-swap{position:relative;height:0;z-index:5}
 #m .pp-swap button{position:absolute;right:16px;top:-29px;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--l);background:var(--s);color:var(--ga)}
+/* seat-stepper */
+#m .pp-step{display:flex;align-items:center;gap:10px;min-height:56px;border-bottom:1px solid var(--l);margin-bottom:12px}
+#m .pp-step span{flex:1;font-size:16px;color:var(--d)}
+#m .pp-step b{min-width:32px;text-align:center;font-size:22px;color:var(--ink)}
+html:root body:not(.x) #m .pp-step button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid var(--l);background:transparent;color:var(--ink);font-size:22px}
+html:root body:not(.x) #m .pp-step button:disabled{opacity:.3}

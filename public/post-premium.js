@@ -107,3 +107,25 @@
   new MutationObserver(tidy).observe(document.getElementById('m'), { childList: true, subtree: true });
   tidy();
 })();
+/* seat-stepper */
+(() => {
+  const tidy = () => {
+    const nums = document.querySelector('#m .pp-seats');
+    if (!nums || nums.dataset.step) return;
+    nums.dataset.step = 1;
+    const all = [...nums.children], box = document.createElement('div');
+    box.className = 'pp-step';
+    box.innerHTML = '<span>Seats</span><button type="button" aria-label="Fewer seats">&minus;</button><b aria-live="polite"></b><button type="button" aria-label="More seats">+</button>';
+    const [less, more] = box.querySelectorAll('button');
+    const at = () => Math.max(0, all.findIndex(b => b.getAttribute('aria-pressed') === 'true'));
+    const show = () => { box.querySelector('b').textContent = at() + 1; less.disabled = at() === 0; more.disabled = at() === all.length - 1; };
+    less.onclick = () => { all[at() - 1].click(); show(); };
+    more.onclick = () => { all[at() + 1].click(); show(); };
+    nums.previousElementSibling.style.display = 'none';
+    nums.style.display = 'none';
+    nums.after(box);
+    show();
+  };
+  new MutationObserver(tidy).observe(document.getElementById('m'), { childList: true, subtree: true });
+  tidy();
+})();
