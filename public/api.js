@@ -1,11 +1,25 @@
 // Connects the premium screens to your login and database
 const esc = s => String(s).replace(/[&<>"'`]/g, c => '&#' + c.charCodeAt(0) + ';');
-const api = async (url, body) => {
+const send = async (url, body) => {
   const r = await fetch(url, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : undefined);
   const j = await r.json();
   if (!r.ok) throw new Error(j.error);
   return j;
 };
+// speed-cache: reuse account data for a minute; any save clears it
+const FAST = /^\/api\/(me|my-details|profile|my-rules|documents|config)$/, memo = new Map();
+const api = async (url, body) => {
+  if (body) { memo.clear(); try { return await send(url, body); } finally { memo.clear(); } }
+  if (!FAST.test(url)) return send(url);
+  let hit = memo.get(url);
+  if (!hit || Date.now() - hit.at > 60000) {
+    const p = send(url);
+    memo.set(url, hit = { at: Date.now(), p });
+    p.catch(() => memo.delete(url));
+  }
+  return structuredClone(await hit.p);
+};
+setTimeout(() => api('/api/me').then(u => u && ['/api/my-details', '/api/documents'].forEach(x => api(x).catch(() => {}))).catch(() => {}), 300);
 let me = null, from = 'Chennai';
 
 login = (signup = false) => {
