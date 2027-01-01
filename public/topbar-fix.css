@@ -1,0 +1,7 @@
+/* Phone: no top bar, bell stays alone in the corner */
+@media(max-width:899px){
+  html body::before{display:none!important}
+  html body .uhome .uh{height:auto!important;min-height:0!important;border:0!important;background:none!important}
+  html body #nbell{position:fixed!important;top:calc(12px + env(safe-area-inset-top,0px))!important;right:16px!important;left:auto!important;z-index:20!important;width:42px!important;height:42px!important}
+  html body.guest #nbell{display:none!important}
+}

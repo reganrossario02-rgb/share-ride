@@ -31,3 +31,11 @@
 .ar-note{color:var(--d);font-size:12px}
 #sh.auth .later{display:none}
 #sh.auth #sb{text-align:center}
+
+/* Calm version: no sunset, soft headlight, white button */
+#sh.auth::before{display:none}
+#sh.auth{background:#000a}
+#sh.auth>div{animation:none}
+.ar-car img{filter:saturate(.25) brightness(.9);mix-blend-mode:lighten}
+#sh.auth h1{font-size:clamp(17px,4.6vw,20px)!important}
+html #sh.auth #sb .main#ar-go{background:#fff!important;color:#111!important}

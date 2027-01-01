@@ -19,6 +19,9 @@ app.use(express.static("public"));
 app.get("/", (req, res) => res.redirect("/index.html"));
 
 require("./limits")(app, db);
+require("./geo")(app, db);
+require("./planner")(app, db);
+require("./pickup")(app, db);
 
 app.post("/api/signup", async (req, res) => {
   const { name, phone, password } = req.body || {};
@@ -59,6 +62,7 @@ require("./demands")(app, db);
 require("./notify")(app, db);
 require("./ridecancel")(app, db);
 require("./rides")(app, db);
+require("./share")(app, db);
 require("./verify")(app, db);
 require("./rules")(app, db);
 require("./account")(app, db);

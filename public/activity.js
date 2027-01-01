@@ -37,7 +37,7 @@
   const acts = list => `<div class="ac-acts">${list.map(([act, id, text]) => `<button data-a="${act}" data-id="${id}">${text}</button>`).join('')}</div>`;
   const tripCard = (x, i) => booking(x, i) + acts(x.past || x.status === 'cancelled'
     ? [...(x.past && x.status === 'accepted' ? [['rate', i, 'Rate']] : []), ['again', i, x.mine ? 'Post again' : 'Book again']]
-    : [...(x.status === 'accepted' ? [['contact', i, 'Contact']] : []), ...(x.status === 'accepted' || x.status === 'waiting' ? [['chat', i, 'Chat']] : []), ['route', i, 'Route'], ['share', i, 'Share trip']]);
+    : [...(x.status === 'accepted' ? [['contact', i, 'Contact'], ['pickup', i, x.mine ? 'Start ride' : 'Pickup code']] : []), ...(x.status === 'accepted' || x.status === 'waiting' ? [['chat', i, 'Chat']] : []), ['route', i, 'Route'], ['share', i, 'Share trip']]);
   const ride = r => {
     const over = r.past || r.cancelled;
     return `<div class="ac-card"><b>${esc(r.from)} to ${esc(r.to)}</b>
@@ -116,7 +116,7 @@
     if (act === 'price') { const r = mine.find(v => v.id === id); return editPrice(r.id, r.price, r.original || r.price); }
     if (act === 'shareride' || act === 'repost' || act === 'drop') {
       const r = mine.find(v => v.id === id);
-      if (act === 'shareride') return share(`I am driving ${r.from} to ${r.to} on ${r.time}, ₹${r.price} per seat. Book on Share Ride: ${location.origin}`);
+      if (act === 'shareride') return share(`I am driving ${r.from} to ${r.to} on ${r.time}, ₹${r.price} per seat. Book on Share Ride: ${location.origin}/index.html?ride=${r.id}`);
       if (act === 'repost') return postAgain(r.from, r.to);
       return sheet(`<h2 style="margin-top:0">Cancel this ride?</h2><small>Riders who requested it will be told.</small>
         <button class="main" id="acYes">Yes, cancel ride</button><button class="main" onclick="shut()">Keep ride</button>`),
@@ -126,6 +126,7 @@
         });
     }
     const x = books[id];
+    if (act === 'pickup') return pickupSheet(x);
     if (act === 'contact') return contactSheet(x.id);
     if (act === 'chat') return chatWith(x);
     if (act === 'rate') {

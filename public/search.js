@@ -32,7 +32,7 @@ async function doList(o) {
     const title = o.title || ((o.from ? esc(o.from) : 'Any place') + ' to ' + (o.to ? esc(o.to) : 'anywhere'));
     $('m').innerHTML = `<button class="pill" onclick="go('home')">&lsaquo; Back</button> <button class="pill" onclick="where()">Change search</button>
       <h1 style="margin-top:14px">${title}</h1><small>${rides.length} ride(s) found</small>` +
-      (data[k].map((r, i) => `<button class="ride" onclick="pick(${i})">${v(k)}<div><b>${r[2]}</b><small>${esc(r[6])} to ${r[7]}</small><small>${r[0]} | ${r[4]}</small></div><span class="price">&#8377;${r[3]}</span></button>`).join('')
+      (data[k].map((r, i) => `<button class="ride" onclick="pick(${i})">${v(k)}<div><b>${esc(shortPlace(r[6]))} &rarr; ${esc(shortPlace(r[7]))}</b><small>${esc(whenText(r[2]))}</small></div><span class="price">&#8377;${r[3]}</span></button>`).join('')
         || '<small>No rides found. Try a different place or date.</small>');
   } catch (e) { msg('Sorry', esc(e.message)); }
 }
