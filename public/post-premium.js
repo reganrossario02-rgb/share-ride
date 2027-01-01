@@ -4,17 +4,8 @@
   const safe = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   let passed = false;
 
-  function chips(before, list, current, pick) {
-    const row = make('div', '', 'pp-chips');
-    list.forEach(([text, value]) => {
-      const b = make('button', text); b.type = 'button'; b.dataset.v = value;
-      b.onclick = () => pick(value);
-      row.append(b);
-    });
-    const mark = () => row.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === current()));
-    before.before(row); mark();
-    return mark;
-  }
+  function row(html, cls) { return make('div', html, 'pp-row' + (cls ? ' ' + cls : '')); }
+  function button(text, click) { const b = make('button', text); b.type = 'button'; b.onclick = click; return b; }
 
   function dress() {
     const w = document.querySelector('#m .pp-wrap');
@@ -23,22 +14,40 @@
     if (!day || !seats) return;
     w.dataset.rich = 1;
     const [from, to] = w.querySelector('.pp-card').querySelectorAll('input');
-    const clock = w.querySelector('input[type=time]'), price = w.querySelector('input[type=number]') || w.querySelectorAll('.pp-card input')[4];
-    const view = make('div', '', 'pp-view');
-    w.querySelector('.pp-card').before(view);
+    const fill = (input, value) => { input.value = value; input.dispatchEvent(new Event('input', { bubbles: true })); };
+
+    /* place options appear only after tapping a box */
+    const menus = [from, to].map(input => {
+      const menu = row('');
+      const open = start => pickOnMap({ pts: [null, null], active: input === from ? 0 : 1, start, onBack: () => shut(),
+        onPick: p => { fill(input, [...new Set([p.title, p.city])].filter(x => x && x !== 'Current location').join(', ')); shut(); } });
+      menu.append(button('Current location', () => open('locate')), button('Choose from map', () => open('search')));
+      menu.hidden = true;
+      input.closest('label').after(menu);
+      input.addEventListener('focus', () => menus.forEach(x => { x.hidden = x !== menu; }));
+      return menu;
+    });
+    const swap = row('');
+    swap.append(button('&#8645; Swap pickup and drop', () => { const a = from.value; fill(from, to.value); fill(to, a); }));
+    w.querySelector('.pp-card').append(swap);
+
     const iso = n => { const d = new Date(); d.setDate(d.getDate() + n); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-    const set = (el, v) => { el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); };
-    const m1 = chips(day.closest('.pp-two'), [['Today', iso(0)], ['Tomorrow', iso(1)]], () => day.value, v => set(day, v));
-    const m2 = chips(seats.closest('.pp-two'), [...seats.options].map(o => [safe(o.text), o.value]), () => seats.value, v => set(seats, v));
-    seats.closest('label').style.display = 'none';
-    const draw = () => {
-      view.innerHTML = `<b>${safe(from.value || 'Pickup')} &rarr; ${safe(to.value || 'Drop')}</b><span>${safe([day.value.split('-').reverse().join('/') || 'Date', clock.value || 'Time', safe(seats.selectedOptions[0]?.text || ''), price?.value ? '\u20B9' + price.value + ' a seat' : 'Price'].join('  \u00B7  '))}</span>`;
-      m1(); m2();
-    };
-    w.addEventListener('input', draw); w.addEventListener('change', draw);
-    /* the map and place suggestions fill fields without an event */
-    const timer = setInterval(() => { if (!w.isConnected) return clearInterval(timer); const key = from.value + '|' + to.value; if (key !== view.dataset.k) { view.dataset.k = key; draw(); } }, 500);
-    draw();
+    const days = row('');
+    const markDay = () => [...days.children].forEach((b, i) => b.setAttribute('aria-pressed', day.value === iso(i)));
+    ['Today', 'Tomorrow'].forEach((t, i) => days.append(button(t, () => { day.value = iso(i); markDay(); })));
+    day.closest('.pp-two').before(days);
+    day.addEventListener('change', markDay);
+
+    /* cars offer up to 9 seats, bikes 1 */
+    const most = typeof k !== 'undefined' && k === 'bike' ? 1 : 9;
+    seats.innerHTML = Array.from({ length: most }, (_, i) => `<option value="${i + 1} seat${i ? 's' : ''}">${i + 1} seat${i ? 's' : ''}</option>`).join('');
+    const nums = row('', 'pp-seats');
+    const choose = n => { seats.selectedIndex = n; [...nums.children].forEach((b, i) => b.setAttribute('aria-pressed', i === n)); seats.dispatchEvent(new Event('change', { bubbles: true })); };
+    for (let n = 0; n < most; n++) nums.append(button(String(n + 1), () => choose(n)));
+    seats.closest('label').after(nums);
+    seats.style.display = 'none';
+    choose(0);
+    markDay();
   }
 
   async function ask(post) {

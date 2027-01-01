@@ -6,7 +6,7 @@ module.exports = (app, db) => {
     const { type, from, to, time, seats, price } = req.body || {};
     const count = Number(seats), cost = Number(price);
     if (!["car", "bike"].includes(type) || !from?.trim() || !to?.trim() || !(new Date(time + "+05:30") > new Date()) ||
-        !Number.isInteger(count) || count < 1 || count > (type === "bike" ? 1 : 3) ||
+        !Number.isInteger(count) || count < 1 || count > (type === "bike" ? 1 : 9) ||
         !Number.isInteger(cost) || cost < 1 || cost > 5000)
       return res.status(400).json({ error: "Fill all fields with a future date and time" });
     await db.query(
