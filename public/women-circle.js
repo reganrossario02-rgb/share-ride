@@ -19,8 +19,12 @@
 .wc-btn-text{flex:1;text-align:left}
 .wc-arrow{width:18px;height:18px;flex:none}
 .wc-note{color:#a6597e;font-size:12px;margin-top:10px;font-weight:500;text-align:center}
+.wc-hero-row{display:flex;align-items:flex-end;gap:10px;margin-bottom:0}
+.wc-text{flex:1;min-width:0}
+.wc-illus-wrap{width:108px;flex:none;position:relative;margin-bottom:4px}
+.wc-illus-wrap svg{width:100%;height:auto;display:block}
 body:has(.wc-page) .uhome .ua{display:none !important}
-body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16px!important;right:16px!important;left:auto!important;z-index:3!important;background:rgba(255,255,255,.9)!important;color:#8e2a5a!important;border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.08)!important}
+body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:20px!important;right:24px!important;left:auto!important;z-index:3!important;background:rgba(255,255,255,.9)!important;color:#8e2a5a!important;border:0!important;box-shadow:0 2px 6px rgba(0,0,0,.08)!important}
 `
   const style = document.createElement('style');
   style.textContent = css;
@@ -85,9 +89,19 @@ body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16
       body.className = 'wc-body';
       head.textContent = 'Women only';
       head.classList.add('wc-title');
-      body.append(head);
+      const heroRow = document.createElement('div');
+      heroRow.className = 'wc-hero-row';
+      const textCol = document.createElement('div');
+      textCol.className = 'wc-text';
+      textCol.append(head);
       const tag = [...box.querySelectorAll('p,div,span')].find(el => el.childElementCount === 0 && /^Rides by women/.test(el.textContent.trim()));
-      if (tag) { tag.classList.add('wc-tag'); body.append(tag); }
+      if (tag) { tag.classList.add('wc-tag'); textCol.append(tag); }
+      heroRow.append(textCol);
+      const illusWrap = document.createElement('div');
+      illusWrap.className = 'wc-illus-wrap';
+      illusWrap.innerHTML = '<svg viewBox="0 0 160 210" xmlns="http://www.w3.org/2000/svg"><ellipse cx="80" cy="198" rx="62" ry="9" fill="#f6cdd9" opacity=".6"/><path d="M52 150c5-16 15-26 28-26s23 10 28 26l7 40H45z" fill="#8e2a5a"/><circle cx="78" cy="58" r="26" fill="#e8b48f"/><path d="M58 52c0-17 9-30 20-30s20 13 20 30c0 5-1 9-3 13-2-12-9-20-17-20s-15 8-17 20c-2-4-3-8-3-13z" fill="#3d1126"/><path d="M96 46c11 5 17 17 17 32 0 22-6 55-8 78h-10c2-26 7-56 5-74-1-14-4-26-4-36z" fill="#3d1126"/><path d="M26 16c6 2 10 7 11 13M140 30c-5 3-8 8-8 14" stroke="#c65d8a" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M132 54c4 4 4 10 0 14-4-4-4-10 0-14z" fill="#c65d8a"/></svg>';
+      heroRow.append(illusWrap);
+      body.append(heroRow);
       const rule = document.createElement('div');
       rule.className = 'wc-rule';
       body.append(rule);
