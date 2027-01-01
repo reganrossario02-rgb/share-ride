@@ -20,7 +20,7 @@ body[data-section="women"] .ride::after{content:"Women only";position:absolute;t
   tag.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:999;padding:6px 14px;border-radius:99px;background:var(--g);color:var(--gt);font-weight:700;font-size:13px';
   tag.hidden = true;
   document.body.append(tag);
-  const set = c => { cat = c; document.body.dataset.section = c || ''; tag.hidden = !c; tag.textContent = c ? INFO[c][0] + ' \u2715' : ''; };
+  const set = c => { cat = c; document.body.dataset.section = c || ''; tag.hidden = true; tag.textContent = ''; };
   tag.onclick = () => { set(''); shut(); go('home'); };
 
   /* every ride request made inside a section carries that section */
