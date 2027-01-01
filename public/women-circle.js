@@ -18,6 +18,7 @@
 .wc-page .wc-line{background:transparent!important;color:#b03d6c!important;border:1.5px solid #d99ab3!important}
 .wc-page .wc-btn:focus-visible{outline:2px solid #b03d6c;outline-offset:3px}
 .wc-note{color:#8a5a6e;font-size:12px;margin-top:6px}
+body:has(.wc-page) .uhome .ua{display:none !important}
 `;
   const style = document.createElement('style');
   style.textContent = css;
