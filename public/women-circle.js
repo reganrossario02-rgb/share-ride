@@ -1,6 +1,5 @@
-// "Women's Circle" page. Disabled: now uses the same plain layout as other category pages.
+// "Women's Circle" page. Applies only where a heading reads "Women only".
 (() => {
-  return;
   const css = `
 .wc-page{background:#fff5f8!important;color:#3d1126!important;border-radius:28px;overflow:hidden;padding:0 0 30px!important;position:relative;box-sizing:border-box;box-shadow:0 12px 40px rgba(176,61,108,.12)}
 .wc-hero{position:relative;height:210px;background:linear-gradient(135deg,#6e1b44 0%,#b8457a 45%,#e88ab0 85%,#ffd3e0 100%);overflow:hidden}
@@ -23,7 +22,11 @@
 .wc-note{color:#a6597e;font-size:12px;margin-top:8px;font-weight:500}
 body:has(.wc-page) .uhome .ua{display:none !important}
 body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16px!important;right:16px!important;left:auto!important;z-index:3!important;background:rgba(255,255,255,.95)!important;color:#8e2a5a!important;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.15)!important}
-.wc-top .wc-pill:last-child{margin-right:48px}
+.wc-top{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+.wc-circle{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.95);color:#8e2a5a;display:grid;place-items:center;font-size:20px;border:0;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.wc-center{position:absolute;left:50%;transform:translateX(-50%);margin:0}
+.wc-page .wc-solid{background:linear-gradient(135deg,#8e2a5a,#c65d8a)!important;color:#fff!important}
+.wc-page .wc-line{background:#fff!important;color:#8e2a5a!important;border:2px solid #e8a9c2!important}
 `
   const style = document.createElement('style');
   style.textContent = css;
@@ -78,7 +81,7 @@ body:has(.wc-page) #nbell{display:flex!important;position:fixed!important;top:16
 
       const top = document.createElement('div');
       top.className = 'wc-top';
-      top.innerHTML = '<button type="button" class="wc-pill wc-back" aria-label="Back">&#8249; Back</button><span class="wc-pill">Women-only community</span>';
+      top.innerHTML = '<button type="button" class="wc-circle wc-back" aria-label="Back">&#8249;</button><span class="wc-pill wc-center">Women-only community</span>';
       top.querySelector('.wc-back').onclick = goBack;
 
       const hero = document.createElement('div');
