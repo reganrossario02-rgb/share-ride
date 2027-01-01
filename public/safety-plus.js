@@ -1,6 +1,6 @@
 /* Safety screen with all the free tools */
 (() => {
-  document.head.insertAdjacentHTML('beforeend', '<style>#sh>div{max-height:85vh;overflow:auto}.sf{border:1px solid var(--l);border-radius:12px;padding:10px;margin:8px 0}.sf a,.sf button{margin:4px 8px 0 0}</style>');
+  document.head.insertAdjacentHTML('beforeend', '<style>html #sh #sfSos{background:#c62828!important;color:#fff!important}#sh>div{max-height:85vh;overflow:auto}.sf{border:1px solid var(--l);border-radius:12px;padding:10px;margin:8px 0}.sf a,.sf button{margin:4px 8px 0 0}</style>');
   const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch {} return null; };
   const where = () => new Promise(ok => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok(p.coords), () => ok(null), { timeout: 8000 }) : ok(null));
   const wa = (phone, text) => `https://wa.me/${phone ? '91' + phone : ''}?text=${encodeURIComponent(text)}`;
@@ -13,19 +13,11 @@
     if (p) api('/api/safety/where', { code: s.token, lat: p.latitude, lon: p.longitude }).catch(() => {});
   }, 30000);
 
-  // "Are you OK?"
-  setInterval(() => {
-    const at = store('okAt');
-    if (!at || at > Date.now()) return;
-    store('okAt', 0);
-    sheet(`<h2>Are you OK?</h2><button class="main" onclick="shut()">Yes, I'm OK</button><button class="main" style="background:#c62828" onclick="safety()">No, I need help</button>`);
-  }, 20000);
-
   window.safety = safety = async () => {
     let d;
     try { d = await api('/api/safety'); } catch (e) { return sheet(`<h2>Safety</h2><a class="main" href="tel:112">SOS: call 112</a><p>${esc(e.message)}</p><button class="main" onclick="shut()">Close</button>`); }
     sheet(`<h2 style="margin-top:0">Safety</h2>
-      <a class="main" style="display:block;text-align:center;background:#c62828;text-decoration:none" href="tel:112">SOS: call 112</a>
+      <a class="main" id="sfSos" style="display:block;text-align:center;text-decoration:none" href="tel:112">SOS: call 112</a>
       <button class="main" id="sfAlert">Alert my contacts</button><div id="sfLinks"></div>
       <h3>My trips</h3>${d.trips.map(t => `<div class="sf"><b>${esc(t.from_place)} to ${esc(t.to_place)}</b>
         <small style="display:block">${t.time} · ${esc(t.isRider ? t.driver : t.rider)} · ${esc([t.color, t.model, t.reg_number].filter(Boolean).join(' '))}</small>
@@ -33,9 +25,7 @@
         <button data-share="${t.id}">Share my trip</button>${!t.isRider && !t.started ? `<button data-start="${t.id}">Enter code</button>` : ''}<button data-report="${t.id}">Report or block</button></div>`).join('') || '<small>No accepted trips yet.</small>'}
       <div id="sfBox"></div>
       <h3>Emergency contacts (up to 3)</h3>${d.contacts.map(c => `<div class="sf">${esc(c.name)} <a href="tel:+91${c.phone}">Call</a><button data-del="${c.phone}">Remove</button></div>`).join('')}
-      <input id="sfName" placeholder="Name" maxlength="40"><input id="sfPhone" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number"><button class="main" id="sfSave">Save contact</button>
-      <h3>Check on me</h3><select id="sfOk"><option value="0">Off</option><option value="1">After 1 hour</option><option value="3">After 3 hours</option><option value="6">After 6 hours</option></select>
-      <small style="display:block">Works only while the app is open.</small>
+      <input id="sfName" placeholder="Relative's name" maxlength="40"><input id="sfPhone" inputmode="numeric" maxlength="10" placeholder="Relative's mobile number (10 digits)"><small>Only you can see this number.</small><button class="main" id="sfSave">Save contact</button>
       <small id="sfMsg" role="status"></small><button class="main" onclick="shut()">Close</button>`);
 
     const say = t => { const e = $('sfMsg'); if (e) { e.textContent = t; e.scrollIntoView({ block: 'nearest' }); } };
@@ -44,7 +34,6 @@
 
     $('sfSave').onclick = run(async () => { await api('/api/safety/contacts', { name: $('sfName').value, phone: $('sfPhone').value }); safety(); });
     on('[data-del]', async b => { await api('/api/safety/contacts', { remove: true, phone: b.dataset.del }); safety(); });
-    $('sfOk').onchange = e => { const h = Number(e.target.value); store('okAt', h ? Date.now() + h * 3600000 : 0); say(h ? 'We will ask if you are OK.' : 'Turned off.'); };
     $('sfAlert').onclick = run(async () => {
       if (!d.contacts.length) return say('Save an emergency contact first.');
       say('Finding your location...');
