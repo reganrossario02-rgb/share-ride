@@ -40,3 +40,8 @@ html #app > nav .foot [data-out] { --i: url("data:image/svg+xml,%3Csvg xmlns='ht
   html body:not(.guest) #app > nav .foot { display: block !important; margin-top: 0 !important; padding-top: 0 !important; }
   html body:not(.guest) #app > nav .foot [data-go="me"] { display: none !important; }
 }
+/* sheet-above-nav */
+html body #sh{z-index:40!important}
+@media (max-width:899px){
+  html body #sh>div{padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+}
