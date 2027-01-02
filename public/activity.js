@@ -41,7 +41,7 @@
   const ride = r => {
     const over = r.past || r.cancelled;
     return `<div class="ac-card"><b>${esc(r.from)} to ${esc(r.to)}</b>
-      <small>${esc(r.time || '')} · ₹${r.price} per seat</small>${r.stops?.length ? `<small>Via ${esc(r.stops.join(' \u2192 '))}</small>` : ''}${over ? '' : `<small>${r.seats} seat(s) left</small>`}
+      <small>${esc(r.time || '')} · ₹${r.price} per seat</small>${r.stops?.length ? `<small>Via ${esc(r.stops.join(' \u2192 '))}</small>` : ''}${over ? '' : (r.sections || []).map(s => `<small>${esc(s.from)} \u2192 ${esc(s.to)}: ${s.free} free</small>`).join('')}${over ? '' : `<small>${r.seats} seat(s) left</small>`}
       <span class="ac-tag">${r.cancelled ? 'Cancelled' : r.past ? 'Ride over' : 'Live'}</span></div>` +
       acts(over ? [['repost', r.id, 'Post again']] : [['price', r.id, 'Edit price'], ['shareride', r.id, 'Share'], ['drop', r.id, 'Cancel ride']]);
   };

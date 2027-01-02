@@ -1,3 +1,4 @@
+const seatsOf = require("./parts");
 module.exports = (app, db) => {
   const auth = (req, res, next) => req.session.user ? next() : res.status(401).json({ error: "Please log in" });
   const fmt = "to_char(r.ride_time, 'DD Mon, HH12:MI AM') AS time";
@@ -30,8 +31,15 @@ module.exports = (app, db) => {
 
   app.get("/api/myrides", auth, async (req, res) => {
     const r = await db.query(
-      `SELECT id, from_place AS "from", to_place AS "to", price, original_price AS original, seats, cancelled, stops, to_char(ride_time, 'DD Mon, HH12:MI AM') AS time, ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
+      `SELECT id, from_place AS "from", to_place AS "to", price, original_price AS original, seats, cancelled, stops, total_seats,
+       (SELECT json_agg(json_build_object('from_seq', from_seq, 'to_seq', to_seq)) FROM bookings WHERE ride_id = rides.id AND status = 'accepted') AS taken, to_char(ride_time, 'DD Mon, HH12:MI AM') AS time, ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
        FROM rides WHERE driver_id = $1 ORDER BY ride_time`, [req.session.user.id]);
+    for (const x of r.rows) {
+      const taken = x.taken || [], points = seatsOf.points({ from_place: x.from, to_place: x.to, stops: x.stops });
+      const load = seatsOf.loads(points.length, taken), total = x.total_seats ?? x.seats + taken.length;
+      if (!x.cancelled && x.stops?.length) x.sections = load.map((n, i) => ({ from: points[i], to: points[i + 1], free: total - n }));
+      delete x.taken; delete x.total_seats;
+    }
     res.json(r.rows);
   });
 
@@ -54,7 +62,9 @@ module.exports = (app, db) => {
 
   app.get("/api/bookings", auth, async (req, res) => {
     const r = await db.query(
-      `SELECT b.id, b.status, b.agreed_price AS price, b.demands, r.from_place, r.to_place, ${fmt},
+      `SELECT b.id, b.status, b.agreed_price AS price, b.demands,
+       CASE WHEN b.from_seq > 0 THEN r.stops->>(b.from_seq - 1) ELSE r.from_place END AS from_place,
+       CASE WHEN b.to_seq <= jsonb_array_length(r.stops) THEN r.stops->>(b.to_seq - 1) ELSE r.to_place END AS to_place, ${fmt},
        p.name AS passenger, d.name AS driver, r.driver_id = $1 AS mine, r.ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
        FROM bookings b JOIN rides r ON r.id = b.ride_id
        JOIN users p ON p.id = b.passenger_id JOIN users d ON d.id = r.driver_id
@@ -71,15 +81,23 @@ module.exports = (app, db) => {
         [Number(req.params.id)])).rows[0];
       const me = req.session.user.id, a = req.params.action;
       let ok = false, why = "";
+      // lock the ride so two accepts at the same moment are counted one after the other
+      if (b) await c.query("SELECT 1 FROM rides WHERE id = $1 FOR UPDATE", [b.ride_id]);
+      const ride = b && await seatsOf.load(c, b.ride_id);
       if (b && a === "accept" && b.driver_id === me && b.status === "waiting") {
-        ok = (await c.query("UPDATE rides SET seats = seats - 1 WHERE id = $1 AND seats > 0", [b.ride_id])).rowCount > 0;
+        ok = !ride.cancelled && seatsOf.freeFor(ride.total, ride.load, b.from_seq ?? 0, b.to_seq ?? ride.pts.length - 1) > 0;
         if (ok) await c.query("UPDATE bookings SET status = 'accepted' WHERE id = $1", [b.id]);
       } else if (b && a === "cancel" && b.started_at) {
         why = "This ride has already started, so it can no longer be cancelled.";
       } else if (b && a === "cancel" && [b.driver_id, b.passenger_id].includes(me) && b.status !== "cancelled") {
-        if (b.status === "accepted") await c.query("UPDATE rides SET seats = seats + 1 WHERE id = $1", [b.ride_id]);
         await c.query("UPDATE bookings SET status = 'cancelled' WHERE id = $1", [b.id]);
         ok = true;
+      }
+      // seats = what is free along the whole route
+      if (ok && !ride.cancelled) {
+        const now = await seatsOf.load(c, b.ride_id);
+        await c.query("UPDATE rides SET total_seats = $2, seats = $3 WHERE id = $1",
+          [b.ride_id, ride.total, seatsOf.freeFor(ride.total, now.load, 0, now.pts.length - 1)]);
       }
       await c.query(ok ? "COMMIT" : "ROLLBACK");
       ok ? res.json({ ok }) : res.status(400).json({ error: why || "Not allowed or ride is full" });
