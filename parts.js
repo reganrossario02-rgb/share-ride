@@ -24,7 +24,8 @@ const load = async (c, id) => {
 
 module.exports = (app, db) => {
   let made;
-  const ready = () => made || (made = db.query("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS from_seq INTEGER, ADD COLUMN IF NOT EXISTS to_seq INTEGER, ADD COLUMN IF NOT EXISTS journey TEXT, ADD COLUMN IF NOT EXISTS driver_ok BOOLEAN NOT NULL DEFAULT FALSE, ADD COLUMN IF NOT EXISTS started_at TIMESTAMP")
+  const ready = () => made || (made = db.query("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS from_seq INTEGER, ADD COLUMN IF NOT EXISTS to_seq INTEGER, ADD COLUMN IF NOT EXISTS journey TEXT, ADD COLUMN IF NOT EXISTS driver_ok BOOLEAN NOT NULL DEFAULT FALSE, ADD COLUMN IF NOT EXISTS started_at TIMESTAMP, ADD COLUMN IF NOT EXISTS ok_at TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS leg INTEGER, ADD COLUMN IF NOT EXISTS wait_min INTEGER")
+    .then(() => db.query("ALTER TABLE rides ADD COLUMN IF NOT EXISTS delay_min INTEGER NOT NULL DEFAULT 0"))
     .then(() => db.query("CREATE TABLE IF NOT EXISTS notifications (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), text TEXT NOT NULL, seen BOOLEAN NOT NULL DEFAULT FALSE, created TIMESTAMPTZ NOT NULL DEFAULT NOW())"))
     .then(() => db.query("CREATE TABLE IF NOT EXISTS ride_rules (user_id INTEGER PRIMARY KEY REFERENCES users(id), rules TEXT NOT NULL DEFAULT '[]', note TEXT NOT NULL DEFAULT '')"))
     .then(() => db.query("ALTER TABLE rides ADD COLUMN IF NOT EXISTS total_seats INTEGER, ADD COLUMN IF NOT EXISTS cancelled BOOLEAN NOT NULL DEFAULT FALSE"))
@@ -46,7 +47,7 @@ module.exports = (app, db) => {
   app.locals.partFare = (req, r, on, off) => fare(req, { ...r, pts: points(r) }, on, off);
   const valid = (r, on, off) => Number.isInteger(on) && Number.isInteger(off) && on >= 0 && off > on && off < r.pts.length;
 
-  app.use(["/api/rides", "/api/bookings", "/api/myrides", "/api/connections", "/api/journeys"], async (req, res, next) => {
+  app.use(["/api/rides", "/api/bookings", "/api/myrides", "/api/connections", "/api/journeys", "/api/notifications"], async (req, res, next) => {
     try { await ready(); next(); } catch (e) {
       console.log("Seats setup:", e.message);
       res.status(500).json({ error: "Something went wrong. Please try again." });

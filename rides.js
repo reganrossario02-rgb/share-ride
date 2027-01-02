@@ -32,7 +32,7 @@ module.exports = (app, db) => {
 
   app.get("/api/myrides", auth, async (req, res) => {
     const r = await db.query(
-      `SELECT id, from_place AS "from", to_place AS "to", price, original_price AS original, seats, cancelled, stops, total_seats,
+      `SELECT id, from_place AS "from", to_place AS "to", price, original_price AS original, seats, cancelled, stops, total_seats, delay_min,
        (SELECT json_agg(json_build_object('from_seq', from_seq, 'to_seq', to_seq)) FROM bookings WHERE ride_id = rides.id AND ${seatsOf.HELD}) AS taken, to_char(ride_time, 'DD Mon, HH12:MI AM') AS time, ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
        FROM rides WHERE driver_id = $1 ORDER BY ride_time`, [req.session.user.id]);
     for (const x of r.rows) {
@@ -63,7 +63,7 @@ module.exports = (app, db) => {
 
   app.get("/api/bookings", auth, async (req, res) => {
     const r = await db.query(
-      `SELECT b.id, b.status, b.agreed_price AS price, b.demands, b.journey IS NOT NULL AS linked, b.driver_ok,
+      `SELECT b.id, b.status, b.agreed_price AS price, b.demands, b.journey IS NOT NULL AS linked, b.driver_ok, r.delay_min,
        CASE WHEN b.from_seq > 0 THEN r.stops->>(b.from_seq - 1) ELSE r.from_place END AS from_place,
        CASE WHEN b.to_seq <= jsonb_array_length(r.stops) THEN r.stops->>(b.to_seq - 1) ELSE r.to_place END AS to_place, ${fmt},
        p.name AS passenger, d.name AS driver, r.driver_id = $1 AS mine, r.ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
@@ -90,7 +90,7 @@ module.exports = (app, db) => {
         const other = b.journey && (await c.query("SELECT id, ride_id, status, driver_ok FROM bookings WHERE journey = $1 AND id <> $2", [b.journey, b.id])).rows[0];
         if (b.journey && (!other || other.status === "cancelled")) ok = false;
         if (b.driver_ok) ok = true; // already said yes; still waiting for the other driver
-        else if (ok && other && !other.driver_ok) await c.query("UPDATE bookings SET driver_ok = TRUE WHERE id = $1", [b.id]);
+        else if (ok && other && !other.driver_ok) await c.query("UPDATE bookings SET driver_ok = TRUE, ok_at = NOW() WHERE id = $1", [b.id]);
         else if (ok) {
           await c.query("UPDATE bookings SET status = 'accepted', driver_ok = TRUE WHERE id = $1", [b.id]);
           if (other) await c.query("UPDATE bookings SET status = 'accepted' WHERE id = $1", [other.id]);

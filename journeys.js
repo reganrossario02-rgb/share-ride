@@ -4,14 +4,14 @@ const head = (s) => String(s || "").split(",")[0].trim().toLowerCase();
 const MIN_WAIT = 15, MAX_WAIT = 180; // minutes at the transfer point
 
 // when a connecting booking is cancelled, cancel its partner too (unless that ride has started)
-async function settle(c, ids) {
+async function settle(c, ids, why = "because the other ride was cancelled") {
   const open = (await c.query("SELECT b.id, b.ride_id, b.passenger_id, r.driver_id FROM bookings b JOIN rides r ON r.id = b.ride_id WHERE b.journey = ANY($1) AND b.status <> 'cancelled' AND b.started_at IS NULL", [ids])).rows;
   for (const b of open) {
     const ride = await parts.load(c, b.ride_id);
     await c.query("UPDATE bookings SET status = 'cancelled' WHERE id = $1", [b.id]);
     await parts.recount(c, ride);
     for (const user of [b.passenger_id, b.driver_id])
-      await c.query("INSERT INTO notifications (user_id, text) VALUES ($1,$2)", [user, `Connecting ride cancelled: ${ride.from_place} to ${ride.to_place}, because the other ride was cancelled`]);
+      await c.query("INSERT INTO notifications (user_id, text) VALUES ($1,$2)", [user, `Connecting ride cancelled: ${ride.from_place} to ${ride.to_place}, ${why}`]);
   }
 }
 
@@ -24,7 +24,7 @@ module.exports = (app, db) => {
               to_char(r.ride_time, 'YYYY-MM-DD') AS day, x.rules, x.note
        FROM rides r JOIN users u ON u.id = r.driver_id LEFT JOIN ride_rules x ON x.user_id = r.driver_id
        WHERE r.vehicle_type = $1 AND NOT r.cancelled AND r.category = '' AND r.driver_id <> $2
-         AND r.ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata') ORDER BY r.ride_time LIMIT 300`, [type, me])).rows;
+         AND r.ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata') + INTERVAL '1 hour' ORDER BY r.ride_time LIMIT 300`, [type, me])).rows;
     if (!rides.length) return [];
     const held = (await db.query(`SELECT ride_id, from_seq, to_seq FROM bookings WHERE ride_id = ANY($1) AND ${parts.HELD}`, [rides.map((r) => r.id)])).rows;
     for (const r of rides) {
@@ -98,11 +98,11 @@ module.exports = (app, db) => {
       await c.query("BEGIN");
       // one request at a time per rider, so a double tap cannot create two journeys
       await c.query("SELECT 1 FROM users WHERE id = $1 FOR UPDATE", [me.id]);
-      for (const l of match.legs) {
+      for (const [n, l] of match.legs.entries()) {
         const out = await c.query(
-          `INSERT INTO bookings (ride_id, passenger_id, agreed_price, demands, from_seq, to_seq, journey)
-           SELECT $1, $2, $3, '', $4, $5, $6 WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE ride_id = $1 AND passenger_id = $2 AND status <> 'cancelled')`,
-          [l.rideId, me.id, l.price, l.on, l.off, journey]);
+          `INSERT INTO bookings (ride_id, passenger_id, agreed_price, demands, from_seq, to_seq, journey, leg, wait_min)
+           SELECT $1, $2, $3, '', $4, $5, $6, $7, $8 WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE ride_id = $1 AND passenger_id = $2 AND status <> 'cancelled')`,
+          [l.rideId, me.id, l.price, l.on, l.off, journey, n + 1, match.wait]);
         if (!out.rowCount) { await c.query("ROLLBACK"); return res.status(400).json({ error: "You already have a request on one of these rides" }); }
         await c.query("INSERT INTO notifications (user_id, text) SELECT driver_id, $2 FROM rides WHERE id = $1",
           [l.rideId, `${me.name} requested a connecting ride: ${l.from} to ${l.to}`]);

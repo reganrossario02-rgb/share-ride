@@ -57,6 +57,7 @@ require("./stops")(app, db); // must come before search and rides
 require("./parts")(app, db); // seats per section; must come before rides
 require("./search")(app, db);
 require("./journeys")(app, db); // two rides with one transfer
+require("./problems")(app, db); // late drivers and unanswered requests
 require("./notify")(app, db);
 // all of these must come before rides.js, whose /api/bookings/:id/:action route would otherwise catch theirs
 for (const m of ["geo", "demands", "ridecancel", "safety-plus", "pickup", "chat", "contact", "share", "report", "planner"])

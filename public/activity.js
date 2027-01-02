@@ -32,6 +32,7 @@
 
   const booking = (x, i) => `<button class="ac-card" onclick="trip(${i})"><b>${esc(x.from_place)} to ${esc(x.to_place)}</b>
     <small>${esc(x.time)} · ₹${x.price}</small><small>${x.mine ? 'Rider: ' + esc(x.passenger) : 'Driver: ' + esc(x.driver)}</small>
+    ${!x.mine && x.delay_min && !x.past && x.status !== 'cancelled' ? `<small>Driver is running ${x.delay_min} min late</small>` : ''}
     ${x.demands ? `<small>Needs: ${esc(x.demands)}</small>` : ''}${x.linked ? `<small>Connecting ride${x.status === 'waiting' && x.driver_ok ? ': one driver accepted, waiting for the other' : ': needs both drivers'}</small>` : ''}
     <span class="ac-tag">${x.mine && x.status === 'waiting' ? 'New request' : STATUS[x.status] || esc(x.status)}</span></button>`;
   const acts = list => `<div class="ac-acts">${list.map(([act, id, text]) => `<button data-a="${act}" data-id="${id}">${text}</button>`).join('')}</div>`;
@@ -42,8 +43,9 @@
     const over = r.past || r.cancelled;
     return `<div class="ac-card"><b>${esc(r.from)} to ${esc(r.to)}</b>
       <small>${esc(r.time || '')} · ₹${r.price} per seat</small>${r.stops?.length ? `<small>Via ${esc(r.stops.join(' \u2192 '))}</small>` : ''}${over ? '' : (r.sections || []).map(s => `<small>${esc(s.from)} \u2192 ${esc(s.to)}: ${s.free} free</small>`).join('')}${over ? '' : `<small>${r.seats} seat(s) left</small>`}
+      ${!over && r.delay_min ? `<small>Running ${r.delay_min} min late</small>` : ''}
       <span class="ac-tag">${r.cancelled ? 'Cancelled' : r.past ? 'Ride over' : 'Live'}</span></div>` +
-      acts(over ? [['repost', r.id, 'Post again']] : [['price', r.id, 'Edit price'], ['shareride', r.id, 'Share'], ['drop', r.id, 'Cancel ride']]);
+      acts(over ? [['repost', r.id, 'Post again']] : [['late', r.id, 'Running late'], ['price', r.id, 'Edit price'], ['shareride', r.id, 'Share'], ['drop', r.id, 'Cancel ride']]);
   };
 
   async function share(text) {
@@ -124,6 +126,13 @@
           try { await api(`/api/rides/${r.id}/cancel`, {}); shut(); go('trips'); }
           catch (e) { msg('Not cancelled', esc(e.message)); }
         });
+    }
+    if (act === 'late') {
+      sheet(`<h2 style="margin-top:0">Running late?</h2><small>Your riders will be told.</small>${[[15, '15 min'], [30, '30 min'], [60, '1 hour'], [120, '2 hours'], [0, 'Back on time']].map(([n, t]) => `<button class="main" data-late="${n}">${t}</button>`).join('')}<small id="ltErr" role="alert"></small><button class="main" onclick="shut()">Close</button>`);
+      return void document.querySelectorAll('[data-late]').forEach(b => { b.onclick = async () => {
+        try { await api(`/api/rides/${id}/delay`, { minutes: Number(b.dataset.late) }); shut(); go('trips'); }
+        catch (e) { document.getElementById('ltErr').textContent = e.message; }
+      }; });
     }
     const x = books[id];
     if (act === 'pickup') return pickupSheet(x);
