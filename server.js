@@ -55,8 +55,8 @@ require("./nearby")(app, db);
 require("./profile")(app, db);
 require("./search")(app, db);
 require("./notify")(app, db);
-// pay must come before ridecancel (so refunds run when a driver cancels a ride); all must come before rides.js, whose /api/bookings/:id/:action route would otherwise catch theirs
-for (const m of ["geo", "demands", "pay", "ridecancel", "safety-plus", "pickup", "chat", "share", "report", "planner"])
+// all of these must come before rides.js, whose /api/bookings/:id/:action route would otherwise catch theirs
+for (const m of ["geo", "demands", "ridecancel", "safety-plus", "pickup", "chat", "contact", "share", "report", "planner"])
   require("./" + m)(app, db);
 require("./rides")(app, db);
 require("./verify")(app, db);
