@@ -17,7 +17,7 @@ $riderPhone  = New-TestPhone
 $from = "Test Pickup $(Get-Random -Maximum 9999)"
 $to   = "Test Drop $(Get-Random -Maximum 9999)"
 $ist = [System.TimeZoneInfo]::FindSystemTimeZoneById("India Standard Time")
-$rideTime = [System.TimeZoneInfo]::ConvertTime((Get-Date), $ist).AddMinutes(20).ToString("yyyy-MM-ddTHH:mm")
+$rideTime = [System.TimeZoneInfo]::ConvertTime((Get-Date), $ist).AddMinutes(20).ToString("yyyy-MM-ddTHH\:mm")
 
 Write-Host "== Signing up driver ($driverPhone) ==" -ForegroundColor Cyan
 try {
