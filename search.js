@@ -22,7 +22,7 @@ module.exports = (app, db) => {
          AND r.category = $7
          ORDER BY r.ride_time LIMIT 200`,
         [type, like(q.from), like(q.to), req.session.user?.id || 0, day(q.date), day(q.dateTo), q.category || ""])).rows;
-      const taken = found.length ? (await db.query("SELECT ride_id, from_seq, to_seq FROM bookings WHERE status = 'accepted' AND ride_id = ANY($1)", [found.map((r) => r.id)])).rows : [];
+      const taken = found.length ? (await db.query("SELECT ride_id, from_seq, to_seq FROM bookings WHERE ride_id = ANY($1) AND " + parts.HELD, [found.map((r) => r.id)])).rows : [];
 
       const out = [];
       for (const r of found) {

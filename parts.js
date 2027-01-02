@@ -5,8 +5,16 @@ const loads = (n, taken) => Array.from({ length: n - 1 }, (_, i) =>
   taken.filter((b) => (b.from_seq ?? 0) <= i && i < (b.to_seq ?? n - 1)).length);
 const freeFor = (total, load, on, off) => total - Math.max(0, ...load.slice(on, off));
 
+const HELD = "(status = 'accepted' OR (status = 'waiting' AND driver_ok))";
+// write the seats free along the whole route (r is the ride as loaded before the change)
+const recount = async (c, r) => {
+  if (r.cancelled) return;
+  const now = await load(c, r.id);
+  await c.query("UPDATE rides SET total_seats = $2, seats = $3 WHERE id = $1", [r.id, r.total, freeFor(r.total, now.load, 0, now.pts.length - 1)]);
+};
+
 // a ride with its points, passengers per section and total seats (c is the pool or a transaction)
-const taken = async (c, id) => (await c.query("SELECT from_seq, to_seq FROM bookings WHERE ride_id = $1 AND status = 'accepted'", [id])).rows;
+const taken = async (c, id) => (await c.query("SELECT from_seq, to_seq FROM bookings WHERE ride_id = $1 AND " + HELD, [id])).rows;
 const load = async (c, id) => {
   const r = (await c.query("SELECT id, driver_id, from_place, to_place, stops, seats, total_seats, price, cancelled, ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata') AS future FROM rides WHERE id = $1", [id])).rows[0];
   if (!r) return null;
@@ -16,7 +24,9 @@ const load = async (c, id) => {
 
 module.exports = (app, db) => {
   let made;
-  const ready = () => made || (made = db.query("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS from_seq INTEGER, ADD COLUMN IF NOT EXISTS to_seq INTEGER")
+  const ready = () => made || (made = db.query("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS from_seq INTEGER, ADD COLUMN IF NOT EXISTS to_seq INTEGER, ADD COLUMN IF NOT EXISTS journey TEXT, ADD COLUMN IF NOT EXISTS driver_ok BOOLEAN NOT NULL DEFAULT FALSE, ADD COLUMN IF NOT EXISTS started_at TIMESTAMP")
+    .then(() => db.query("CREATE TABLE IF NOT EXISTS notifications (id SERIAL PRIMARY KEY, user_id INTEGER REFERENCES users(id), text TEXT NOT NULL, seen BOOLEAN NOT NULL DEFAULT FALSE, created TIMESTAMPTZ NOT NULL DEFAULT NOW())"))
+    .then(() => db.query("CREATE TABLE IF NOT EXISTS ride_rules (user_id INTEGER PRIMARY KEY REFERENCES users(id), rules TEXT NOT NULL DEFAULT '[]', note TEXT NOT NULL DEFAULT '')"))
     .then(() => db.query("ALTER TABLE rides ADD COLUMN IF NOT EXISTS total_seats INTEGER, ADD COLUMN IF NOT EXISTS cancelled BOOLEAN NOT NULL DEFAULT FALSE"))
     .catch((e) => { made = null; throw e; }));
 
@@ -36,7 +46,7 @@ module.exports = (app, db) => {
   app.locals.partFare = (req, r, on, off) => fare(req, { ...r, pts: points(r) }, on, off);
   const valid = (r, on, off) => Number.isInteger(on) && Number.isInteger(off) && on >= 0 && off > on && off < r.pts.length;
 
-  app.use(["/api/rides", "/api/bookings", "/api/myrides"], async (req, res, next) => {
+  app.use(["/api/rides", "/api/bookings", "/api/myrides", "/api/connections", "/api/journeys"], async (req, res, next) => {
     try { await ready(); next(); } catch (e) {
       console.log("Seats setup:", e.message);
       res.status(500).json({ error: "Something went wrong. Please try again." });
@@ -70,4 +80,4 @@ module.exports = (app, db) => {
     out.rowCount ? res.json({ ok: true }) : res.status(400).json({ error: "Already requested or ride not available" });
   });
 };
-Object.assign(module.exports, { points, loads, freeFor, load });
+Object.assign(module.exports, { points, loads, freeFor, load, recount, HELD });

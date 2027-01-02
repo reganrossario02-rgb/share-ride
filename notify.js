@@ -38,7 +38,10 @@ module.exports = (app, db) => {
         [Number(req.params.id) || 0])).rows[0];
       if (b) after(res, async () => {
         const trip = `${b.from_place} to ${b.to_place}`, driver = b.driver_id === me.id;
-        if (a === "accept") await add(b.passenger_id, `${me.name} accepted your request: ${trip}`);
+        if (a === "accept") {
+          const now = (await db.query("SELECT status FROM bookings WHERE id = $1", [Number(req.params.id) || 0])).rows[0];
+          await add(b.passenger_id, now?.status === "waiting" ? `${me.name} accepted: ${trip}. Waiting for the other driver.` : `${me.name} accepted your request: ${trip}`);
+        }
         if (a === "cancel") {
           const what = driver && b.status === "waiting" ? "rejected your request" : "cancelled the booking";
           await add(driver ? b.passenger_id : b.driver_id, `${me.name} ${what}: ${trip}`);

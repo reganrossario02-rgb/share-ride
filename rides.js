@@ -1,4 +1,5 @@
 const seatsOf = require("./parts");
+const { settle } = require("./journeys");
 module.exports = (app, db) => {
   const auth = (req, res, next) => req.session.user ? next() : res.status(401).json({ error: "Please log in" });
   const fmt = "to_char(r.ride_time, 'DD Mon, HH12:MI AM') AS time";
@@ -32,7 +33,7 @@ module.exports = (app, db) => {
   app.get("/api/myrides", auth, async (req, res) => {
     const r = await db.query(
       `SELECT id, from_place AS "from", to_place AS "to", price, original_price AS original, seats, cancelled, stops, total_seats,
-       (SELECT json_agg(json_build_object('from_seq', from_seq, 'to_seq', to_seq)) FROM bookings WHERE ride_id = rides.id AND status = 'accepted') AS taken, to_char(ride_time, 'DD Mon, HH12:MI AM') AS time, ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
+       (SELECT json_agg(json_build_object('from_seq', from_seq, 'to_seq', to_seq)) FROM bookings WHERE ride_id = rides.id AND ${seatsOf.HELD}) AS taken, to_char(ride_time, 'DD Mon, HH12:MI AM') AS time, ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
        FROM rides WHERE driver_id = $1 ORDER BY ride_time`, [req.session.user.id]);
     for (const x of r.rows) {
       const taken = x.taken || [], points = seatsOf.points({ from_place: x.from, to_place: x.to, stops: x.stops });
@@ -62,7 +63,7 @@ module.exports = (app, db) => {
 
   app.get("/api/bookings", auth, async (req, res) => {
     const r = await db.query(
-      `SELECT b.id, b.status, b.agreed_price AS price, b.demands,
+      `SELECT b.id, b.status, b.agreed_price AS price, b.demands, b.journey IS NOT NULL AS linked, b.driver_ok,
        CASE WHEN b.from_seq > 0 THEN r.stops->>(b.from_seq - 1) ELSE r.from_place END AS from_place,
        CASE WHEN b.to_seq <= jsonb_array_length(r.stops) THEN r.stops->>(b.to_seq - 1) ELSE r.to_place END AS to_place, ${fmt},
        p.name AS passenger, d.name AS driver, r.driver_id = $1 AS mine, r.ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
@@ -76,17 +77,24 @@ module.exports = (app, db) => {
     const c = await db.connect();
     try {
       await c.query("BEGIN");
+      // lock the ride(s) first, in one order, so two drivers accepting together cannot block each other
+      await c.query("SELECT id FROM rides WHERE id IN (SELECT ride_id FROM bookings WHERE id = $1 OR journey = (SELECT journey FROM bookings WHERE id = $1)) ORDER BY id FOR UPDATE", [Number(req.params.id) || 0]);
       const b = (await c.query(
         `SELECT b.*, r.driver_id FROM bookings b JOIN rides r ON r.id = b.ride_id WHERE b.id = $1 FOR UPDATE`,
         [Number(req.params.id)])).rows[0];
       const me = req.session.user.id, a = req.params.action;
       let ok = false, why = "";
-      // lock the ride so two accepts at the same moment are counted one after the other
-      if (b) await c.query("SELECT 1 FROM rides WHERE id = $1 FOR UPDATE", [b.ride_id]);
       const ride = b && await seatsOf.load(c, b.ride_id);
       if (b && a === "accept" && b.driver_id === me && b.status === "waiting") {
         ok = !ride.cancelled && seatsOf.freeFor(ride.total, ride.load, b.from_seq ?? 0, b.to_seq ?? ride.pts.length - 1) > 0;
-        if (ok) await c.query("UPDATE bookings SET status = 'accepted' WHERE id = $1", [b.id]);
+        const other = b.journey && (await c.query("SELECT id, ride_id, status, driver_ok FROM bookings WHERE journey = $1 AND id <> $2", [b.journey, b.id])).rows[0];
+        if (b.journey && (!other || other.status === "cancelled")) ok = false;
+        if (b.driver_ok) ok = true; // already said yes; still waiting for the other driver
+        else if (ok && other && !other.driver_ok) await c.query("UPDATE bookings SET driver_ok = TRUE WHERE id = $1", [b.id]);
+        else if (ok) {
+          await c.query("UPDATE bookings SET status = 'accepted', driver_ok = TRUE WHERE id = $1", [b.id]);
+          if (other) await c.query("UPDATE bookings SET status = 'accepted' WHERE id = $1", [other.id]);
+        }
       } else if (b && a === "cancel" && b.started_at) {
         why = "This ride has already started, so it can no longer be cancelled.";
       } else if (b && a === "cancel" && [b.driver_id, b.passenger_id].includes(me) && b.status !== "cancelled") {
@@ -94,11 +102,8 @@ module.exports = (app, db) => {
         ok = true;
       }
       // seats = what is free along the whole route
-      if (ok && !ride.cancelled) {
-        const now = await seatsOf.load(c, b.ride_id);
-        await c.query("UPDATE rides SET total_seats = $2, seats = $3 WHERE id = $1",
-          [b.ride_id, ride.total, seatsOf.freeFor(ride.total, now.load, 0, now.pts.length - 1)]);
-      }
+      if (ok) await seatsOf.recount(c, ride);
+      if (ok && a === "cancel" && b.journey) await settle(c, [b.journey]);
       await c.query(ok ? "COMMIT" : "ROLLBACK");
       ok ? res.json({ ok }) : res.status(400).json({ error: why || "Not allowed or ride is full" });
     } catch (e) {

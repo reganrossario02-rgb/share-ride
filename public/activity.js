@@ -32,7 +32,7 @@
 
   const booking = (x, i) => `<button class="ac-card" onclick="trip(${i})"><b>${esc(x.from_place)} to ${esc(x.to_place)}</b>
     <small>${esc(x.time)} · ₹${x.price}</small><small>${x.mine ? 'Rider: ' + esc(x.passenger) : 'Driver: ' + esc(x.driver)}</small>
-    ${x.demands ? `<small>Needs: ${esc(x.demands)}</small>` : ''}
+    ${x.demands ? `<small>Needs: ${esc(x.demands)}</small>` : ''}${x.linked ? `<small>Connecting ride${x.status === 'waiting' && x.driver_ok ? ': one driver accepted, waiting for the other' : ': needs both drivers'}</small>` : ''}
     <span class="ac-tag">${x.mine && x.status === 'waiting' ? 'New request' : STATUS[x.status] || esc(x.status)}</span></button>`;
   const acts = list => `<div class="ac-acts">${list.map(([act, id, text]) => `<button data-a="${act}" data-id="${id}">${text}</button>`).join('')}</div>`;
   const tripCard = (x, i) => booking(x, i) + acts(x.past || x.status === 'cancelled'

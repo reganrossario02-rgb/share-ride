@@ -60,15 +60,16 @@
         hit = { t: Date.now(), p: api("/api/plan?" + new URLSearchParams({ from: q.from, to: q.to, date: q.date })) };
         cache.set(key, hit);
       }
-      const r = await hit.p;
+      const got = await hit.p;
+      const r = { ...got, options: (got.options || []).filter((o) => o.kind !== "linked") };
       if (!box.isConnected) return;
       if (!r.options || !r.options.length) {
         box.innerHTML = "<h2>Other ways to get there</h2><small>" + esc(
           r.hidden ? r.hidden + " matching ride(s) were posted by you. You cannot book your own ride, so riders will see them but you will not. Use another account to test."
-          : r.note || "No nearby pickups or linked rides found for this search yet.") + "</small>";
+          : r.note || "No nearby pickups found for this search yet.") + "</small>";
         return;
       }
-      box.innerHTML = "<h2>Other ways to get there</h2><small>No exact match? These use a short trip to the pickup, or two linked rides. Each ride is requested separately.</small>" +
+      box.innerHTML = "<h2>Other ways to get there</h2><small>No exact match? These use a short trip to the pickup.</small>" +
         r.options.map(card).join("");
       box.querySelectorAll("[data-pl]").forEach((b) => {
         b.onclick = () => { const p = b.dataset.pl.split("-").map(Number); open(r.options[p[0]].legs[p[1]]); };

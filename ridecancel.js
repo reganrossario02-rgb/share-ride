@@ -19,7 +19,10 @@ module.exports = (app, db) => {
         "UPDATE rides SET cancelled = TRUE, seats = 0 WHERE id = $1 AND driver_id = $2 AND NOT cancelled AND ride_time > (NOW() AT TIME ZONE 'Asia/Kolkata') RETURNING id, from_place, to_place",
         [Number(req.params.id) || 0, me.id])).rows[0];
       if (!ride) { await c.query("ROLLBACK"); return res.status(400).json({ error: "This ride cannot be cancelled" }); }
-      const riders = (await c.query("UPDATE bookings SET status = 'cancelled' WHERE ride_id = $1 AND status <> 'cancelled' RETURNING passenger_id", [ride.id])).rows;
+      const riders = (await c.query("UPDATE bookings SET status = 'cancelled' WHERE ride_id = $1 AND status <> 'cancelled' RETURNING passenger_id, journey", [ride.id])).rows;
+      // the other half of a connecting ride is cancelled too
+      const linked = riders.map((r) => r.journey).filter(Boolean);
+      if (linked.length) await require("./journeys").settle(c, linked);
       for (const r of riders)
         await c.query("INSERT INTO notifications (user_id, text) VALUES ($1,$2)", [r.passenger_id, `${me.name} cancelled the ride: ${ride.from_place} to ${ride.to_place}`]);
       await c.query("COMMIT");
