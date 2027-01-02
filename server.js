@@ -55,8 +55,8 @@ require("./nearby")(app, db);
 require("./profile")(app, db);
 require("./search")(app, db);
 require("./notify")(app, db);
-// these must be registered before rides.js, whose /api/bookings/:id/:action route would otherwise catch theirs
-for (const m of ["geo", "demands", "ridecancel", "safety-plus", "pickup", "chat", "pay", "share", "report", "planner"])
+// pay must come before ridecancel (so refunds run when a driver cancels a ride); all must come before rides.js, whose /api/bookings/:id/:action route would otherwise catch theirs
+for (const m of ["geo", "demands", "pay", "ridecancel", "safety-plus", "pickup", "chat", "share", "report", "planner"])
   require("./" + m)(app, db);
 require("./rides")(app, db);
 require("./verify")(app, db);
@@ -64,6 +64,14 @@ require("./rules")(app, db);
 require("./account")(app, db);
 require("./documents")(app, db);
 require("./admin")(app, db);
+
+// any error: a short message instead of a raw error page
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  const status = err.status || err.statusCode || 500;
+  console.log("Server error:", err.message);
+  res.status(status).json({ error: status === 413 ? "That file is too large. Try a smaller photo." : status < 500 ? "Bad request" : "Something went wrong. Please try again." });
+});
 
 // Vercel imports the app; your PC or an Oracle server starts it here
 if (!process.env.VERCEL && !globalThis.CF_DB) {
