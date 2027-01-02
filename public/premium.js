@@ -20,6 +20,7 @@
     try {
       rides = await api('/api/rides?' + new URLSearchParams({ type: k, from, to: target }));
     } catch (e) { return msg(esc(e.message)); }
+    window.partPick = Object.fromEntries(rides.map(r => [r.id, [r.on, r.off]]));
     data[k] = rides.map(r => [esc(r.name), '', r.time, r.price, r.seats + ' seat(s)', r.id]);
     shut();
     const main = document.getElementById('m');
@@ -48,7 +49,7 @@
         const [date, time] = String(r.time).split(', ');
         return `<button class="card" data-i="${i}">
           <span class="time"><b>${esc(time || r.time)}</b><small>${esc(date)}</small></span>
-          <span class="who"><i>${esc(String(r.name).charAt(0).toUpperCase())}</i><span><b>${esc(r.name)}</b><small>${r.seats} seat(s) left</small>${r.stops?.length ? `<small>Via ${esc(r.stops.join(' \u2192 '))}</small>` : ''}</span></span>
+          <span class="who"><i>${esc(String(r.name).charAt(0).toUpperCase())}</i><span><b>${esc(r.name)}</b><small>${r.seats} seat(s) left</small>${r.whole ? `<small>${esc(r.from_place)} \u2192 ${esc(r.to_place)}, part of ${esc(r.whole)}</small>` : ''}${r.stops?.length ? `<small>Via ${esc(r.stops.join(' \u2192 '))}</small>` : ''}</span></span>
           <span class="cost"><b>&#8377;${r.price}</b><small>per seat</small>${r.price === cheapest && rows.length > 1 ? '<u>Lowest</u>' : ''}</span></button>`;
       }).join('');
       main.querySelectorAll('.card').forEach(c => { c.onclick = () => pick(+c.dataset.i); });

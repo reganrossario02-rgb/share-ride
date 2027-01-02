@@ -59,6 +59,7 @@ list = async d => {
   to = esc(dest);
   try {
     const rides = await api('/api/rides?' + new URLSearchParams({ type: k, from, to: dest }));
+    window.partPick = Object.fromEntries(rides.map(r => [r.id, [r.on, r.off]]));
     data[k] = rides.map(r => [esc(r.name), '', r.time, r.price, r.seats + ' seat(s)', r.id]);
     shut();
     $('m').innerHTML = `<button class="pill" onclick="go('home')">‹ Back</button><h1 style="margin-top:14px">${esc(from)} to ${to}</h1>` +

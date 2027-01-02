@@ -17,7 +17,9 @@
       if (!box || p.points.length < 3) return;
       const opts = (from, to, pick) => p.points.map((n, i) => i < from || i > to ? '' : `<option value="${i}" ${i === pick ? 'selected' : ''}>${safe(n)}</option>`).join('');
       const last = p.points.length - 1;
-      box.innerHTML = `<label>Get in at<select id="dmOn">${opts(0, last - 1, 0)}</select></label><label>Get out at<select id="dmOff">${opts(1, last, last)}</select></label><small id="dmFare"></small>`;
+      // start with the part the rider searched for
+      const [inAt = 0, outAt = last] = window.partPick?.[id] || [];
+      box.innerHTML = `<label>Get in at<select id="dmOn">${opts(0, last - 1, inAt)}</select></label><label>Get out at<select id="dmOff">${opts(1, last, outAt)}</select></label><small id="dmFare"></small>`;
       const show = async () => {
         const on = +$('dmOn').value, off = +$('dmOff').value;
         part = { on, off };

@@ -33,6 +33,7 @@ module.exports = (app, db) => {
       return all ? Math.min(r.price, Math.max(1, Math.round(r.price * sum(on, off) / all))) : r.price;
     } catch (e) { console.log("Part fare:", e.message); return r.price; }
   };
+  app.locals.partFare = (req, r, on, off) => fare(req, { ...r, pts: points(r) }, on, off);
   const valid = (r, on, off) => Number.isInteger(on) && Number.isInteger(off) && on >= 0 && off > on && off < r.pts.length;
 
   app.use(["/api/rides", "/api/bookings", "/api/myrides"], async (req, res, next) => {
