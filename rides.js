@@ -12,9 +12,9 @@ module.exports = (app, db) => {
     if (from.trim().toLowerCase() === to.trim().toLowerCase())
       return res.status(400).json({ error: "Pickup and drop cannot be the same place" });
     await db.query(
-      `INSERT INTO rides (driver_id, vehicle_type, from_place, to_place, ride_time, seats, price, original_price, category)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8)`,
-      [req.session.user.id, type, from.trim(), to.trim(), time, count, cost, req.body.category || ""]);
+      `INSERT INTO rides (driver_id, vehicle_type, from_place, to_place, ride_time, seats, price, original_price, category, stops)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8,$9)`,
+      [req.session.user.id, type, from.trim(), to.trim(), time, count, cost, req.body.category || "", JSON.stringify(req.body.stops || [])]);
     res.json({ ok: true });
   });
 
@@ -30,7 +30,7 @@ module.exports = (app, db) => {
 
   app.get("/api/myrides", auth, async (req, res) => {
     const r = await db.query(
-      `SELECT id, from_place AS "from", to_place AS "to", price, original_price AS original, seats, cancelled, to_char(ride_time, 'DD Mon, HH12:MI AM') AS time, ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
+      `SELECT id, from_place AS "from", to_place AS "to", price, original_price AS original, seats, cancelled, stops, to_char(ride_time, 'DD Mon, HH12:MI AM') AS time, ride_time < (NOW() AT TIME ZONE 'Asia/Kolkata') AS past
        FROM rides WHERE driver_id = $1 ORDER BY ride_time`, [req.session.user.id]);
     res.json(r.rows);
   });

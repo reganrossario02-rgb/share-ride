@@ -8,7 +8,7 @@ module.exports = (app, db) => {
       const q = req.query;
       const type = q.type === "bike" ? "bike" : "car";
       const r = await db.query(
-        `SELECT r.id, r.price, r.seats, r.from_place, r.to_place, u.name,
+        `SELECT r.id, r.price, r.seats, r.from_place, r.to_place, r.stops, u.name,
                 to_char(r.ride_time, 'DD Mon, HH12:MI AM') AS time
          FROM rides r JOIN users u ON u.id = r.driver_id
          WHERE r.vehicle_type = $1 AND r.from_place ILIKE $2 AND r.to_place ILIKE $3

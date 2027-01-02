@@ -48,7 +48,7 @@
         const [date, time] = String(r.time).split(', ');
         return `<button class="card" data-i="${i}">
           <span class="time"><b>${esc(time || r.time)}</b><small>${esc(date)}</small></span>
-          <span class="who"><i>${esc(String(r.name).charAt(0).toUpperCase())}</i><span><b>${esc(r.name)}</b><small>${r.seats} seat(s) left</small></span></span>
+          <span class="who"><i>${esc(String(r.name).charAt(0).toUpperCase())}</i><span><b>${esc(r.name)}</b><small>${r.seats} seat(s) left</small>${r.stops?.length ? `<small>Via ${esc(r.stops.join(' \u2192 '))}</small>` : ''}</span></span>
           <span class="cost"><b>&#8377;${r.price}</b><small>per seat</small>${r.price === cheapest && rows.length > 1 ? '<u>Lowest</u>' : ''}</span></button>`;
       }).join('');
       main.querySelectorAll('.card').forEach(c => { c.onclick = () => pick(+c.dataset.i); });

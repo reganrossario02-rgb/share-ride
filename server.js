@@ -53,6 +53,7 @@ require("./category")(app, db);
 require("./doc-gate")(app, db);
 require("./nearby")(app, db);
 require("./profile")(app, db);
+require("./stops")(app, db); // must come before search and rides
 require("./search")(app, db);
 require("./notify")(app, db);
 // all of these must come before rides.js, whose /api/bookings/:id/:action route would otherwise catch theirs
