@@ -96,4 +96,28 @@ try {
 } catch { Write-Host "FAILED: $(Get-ErrorMessage $_)" -ForegroundColor Red; throw }
 
 Write-Host "== Driver enters a WRONG code (should be rejected) ==" -ForegroundColor Cyan
-try
+try {
+    Invoke-RestMethod -Uri "$base/api/bookings/$bookingId/start" -Method Post -ContentType 'application/json' -WebSession $driverSession `
+        -Body (@{ code = '0000' } | ConvertTo-Json) | Out-Null
+    throw "SECURITY BUG: the wrong code was accepted"
+} catch {
+    $em = Get-ErrorMessage $_
+    if ($em -like 'Wrong code*') {
+        Write-Host "  OK - correctly rejected: $em" -ForegroundColor Green
+    } else {
+        Write-Host "FAILED: $em" -ForegroundColor Red
+        throw
+    }
+}
+
+Write-Host "== Driver enters the CORRECT code and starts the ride ==" -ForegroundColor Cyan
+try {
+    $r = Invoke-RestMethod -Uri "$base/api/bookings/$bookingId/start" -Method Post -ContentType 'application/json' -WebSession $driverSession `
+        -Body (@{ code = $pickupCode } | ConvertTo-Json)
+    if (-not $r.ok) { throw "Ride did not start" }
+    Write-Host "  OK - ride started" -ForegroundColor Green
+} catch { Write-Host "FAILED: $(Get-ErrorMessage $_)" -ForegroundColor Red; throw }
+
+Write-Host ""
+Write-Host "ALL STEPS PASSED: post a ride, rider request, accept, pickup code, wrong-code rejection, and start-with-correct-code all work end to end." -ForegroundColor Green
+Write-Host "Test accounts created -> driver phone: $driverPhone, rider phone: $riderPhone (password: testpass123)"
