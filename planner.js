@@ -45,7 +45,7 @@ module.exports = (app, db) => {
       const first = rides.filter((r) => r.wa <= CONNECT && far(r.t, B) < direct);
       const second = rides.filter((r) => r.wb <= CONNECT);
       for (const a of first) for (const b of second) {
-        if (a.id === b.id) continue;
+        if (a.id === b.id || far(b.t, B) >= far(a.t, B)) continue; // the 2nd ride must get you closer, not further
         const move = far(a.t, b.f);
         if (move > TRANSFER) continue;
         const wait = (b.ts - (a.ts + a.km / SPEED * 3600)) / 60;

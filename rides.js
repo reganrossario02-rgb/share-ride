@@ -9,6 +9,8 @@ module.exports = (app, db) => {
         !Number.isInteger(count) || count < 1 || count > (type === "bike" ? 1 : 9) ||
         !Number.isInteger(cost) || cost < 1 || cost > 5000)
       return res.status(400).json({ error: "Fill all fields with a future date and time" });
+    if (from.trim().toLowerCase() === to.trim().toLowerCase())
+      return res.status(400).json({ error: "Pickup and drop cannot be the same place" });
     await db.query(
       `INSERT INTO rides (driver_id, vehicle_type, from_place, to_place, ride_time, seats, price, original_price, category)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$7,$8)`,
@@ -68,17 +70,19 @@ module.exports = (app, db) => {
         `SELECT b.*, r.driver_id FROM bookings b JOIN rides r ON r.id = b.ride_id WHERE b.id = $1 FOR UPDATE`,
         [Number(req.params.id)])).rows[0];
       const me = req.session.user.id, a = req.params.action;
-      let ok = false;
+      let ok = false, why = "";
       if (b && a === "accept" && b.driver_id === me && b.status === "waiting") {
         ok = (await c.query("UPDATE rides SET seats = seats - 1 WHERE id = $1 AND seats > 0", [b.ride_id])).rowCount > 0;
         if (ok) await c.query("UPDATE bookings SET status = 'accepted' WHERE id = $1", [b.id]);
+      } else if (b && a === "cancel" && b.started_at) {
+        why = "This ride has already started, so it can no longer be cancelled.";
       } else if (b && a === "cancel" && [b.driver_id, b.passenger_id].includes(me) && b.status !== "cancelled") {
         if (b.status === "accepted") await c.query("UPDATE rides SET seats = seats + 1 WHERE id = $1", [b.ride_id]);
         await c.query("UPDATE bookings SET status = 'cancelled' WHERE id = $1", [b.id]);
         ok = true;
       }
       await c.query(ok ? "COMMIT" : "ROLLBACK");
-      ok ? res.json({ ok }) : res.status(400).json({ error: "Not allowed or ride is full" });
+      ok ? res.json({ ok }) : res.status(400).json({ error: why || "Not allowed or ride is full" });
     } catch (e) {
       await c.query("ROLLBACK");
       throw e;

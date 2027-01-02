@@ -16,6 +16,7 @@ app.use(session({
   maxAge: 7 * 24 * 60 * 60 * 1000,
 }));
 app.use(express.static("public"));
+require("./limits")(app, db); // stops password guessing; must come before the login route
 app.get("/", (req, res) => res.redirect("/index.html"));
 
 app.post("/api/signup", async (req, res) => {
@@ -54,6 +55,9 @@ require("./nearby")(app, db);
 require("./profile")(app, db);
 require("./search")(app, db);
 require("./notify")(app, db);
+// these must be registered before rides.js, whose /api/bookings/:id/:action route would otherwise catch theirs
+for (const m of ["geo", "demands", "ridecancel", "safety-plus", "pickup", "chat", "pay", "share", "report", "planner"])
+  require("./" + m)(app, db);
 require("./rides")(app, db);
 require("./verify")(app, db);
 require("./rules")(app, db);
