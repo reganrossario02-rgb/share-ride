@@ -60,7 +60,7 @@ function Test-VehicleFlow($vehicleType) {
     Write-Host "== Driver posts a $vehicleType ride: $from -> $to at $rideTime ==" -ForegroundColor Cyan
     try {
         Invoke-RestMethod -Uri "$base/api/rides" -Method Post -ContentType 'application/json' -WebSession $driverSession `
-            -Body (@{ type = $vehicleType; from = $from; to = $to; time = $rideTime; seats = 2; price = 150 } | ConvertTo-Json) | Out-Null
+            -Body (@{ type = $vehicleType; from = $from; to = $to; time = $rideTime; seats = $(if ($vehicleType -eq 'bike') { 1 } else { 2 }); price = 150 } | ConvertTo-Json) | Out-Null
         Write-Host "  OK" -ForegroundColor Green
     } catch { Write-Host "FAILED: $(Get-ErrorMessage $_)" -ForegroundColor Red; throw }
 
