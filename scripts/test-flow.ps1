@@ -1,9 +1,3 @@
-...
-cd D:\
-git status
-cd /workspaces/share-ride && git pull --no-rebase
-mkdir -p scripts
-cat > scripts/test-flow.ps1 << 'SCRIPT_EOF'
 # share-ride: end-to-end test of "post a ride" -> rider request -> accept -> pickup code -> start ride
 # Tests against the LIVE site: https://project1-gilt-pi.vercel.app
 $ErrorActionPreference = 'Stop'
